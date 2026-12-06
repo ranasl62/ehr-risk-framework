@@ -5,6 +5,7 @@ import { TrainComponent } from './pages/train/train.component';
 import { ResultsComponent } from './pages/results/results.component';
 import { PredictComponent } from './pages/predict/predict.component';
 import { DocsComponent } from './pages/docs/docs.component';
+import { CyberResilienceComponent } from './pages/cyber-resilience/cyber-resilience.component';
 
 import { AnalyticsComponent } from './pages/analytics/analytics.component';
 import { ConfigComponent } from './pages/config/config.component';
@@ -19,6 +20,7 @@ export const routes: Routes = [
   { path: 'analytics', component: AnalyticsComponent },
   { path: 'config', component: ConfigComponent },
   { path: 'predict', component: PredictComponent },
+  { path: 'cyber-resilience', component: CyberResilienceComponent },
   { path: 'docs', component: DocsComponent },
   { path: '**', redirectTo: '' },
 ];

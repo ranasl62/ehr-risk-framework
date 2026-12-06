@@ -345,6 +345,8 @@ def run_training(
         )
         if k in manifest
     }
+    from openhealth.safe_serialize import dump_artifact
+
     artifact = {
         "model": model,
         "feature_columns": [str(c) for c in list(feature_columns)],
@@ -355,8 +357,23 @@ def run_training(
         "shap_background": shap_bg,
         "input_stats": input_stats,
         "training_manifest": manifest_slim,
+        "dataset_sha256": manifest.get("data_sha256"),
+        "artifact_format": "skops",
     }
-    joblib.dump(artifact, model_path)
+    # Prefer skops; legacy .pkl only when EHR_ALLOW_UNSAFE_PICKLE=1
+    import os
+
+    allow_pkl = os.environ.get("EHR_ALLOW_UNSAFE_PICKLE", "").strip() in {"1", "true", "yes"}
+    model_path = dump_artifact(
+        artifact,
+        model_path,
+        allow_unsafe_pickle=allow_pkl,
+        prefer_skops=not allow_pkl,
+    )
+    artifact["_artifact_path"] = str(model_path.resolve())
+    artifact["_artifact_sha256"] = __import__(
+        "training.manifest", fromlist=["sha256_file"]
+    ).sha256_file(model_path)
 
     print_metrics(model, X_test, y_test, ece_bins=ece_bins)
 

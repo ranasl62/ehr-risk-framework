@@ -54,7 +54,13 @@ It is **not** a regulated medical device.
 - Formal plugin marketplace not included
 - Advanced feature engineering beyond YAML may require Python changes
 
-## G. Forbidden implications
+## G. Cyber-resilience / model integrity
+
+- `openhealth.resilience` (hash verify, noise / L∞ stress, anomaly screen, abstention) is **research evaluation** of tabular integrity — not hospital cybersecurity, IDS, ransomware defense, or SaMD
+- Simulated feature corruption ≠ evidence of a real EHR breach or production cyber readiness
+- Abstention coverage metrics are methods outputs; they do not authorize clinical refuse-to-score gates
+
+## H. Forbidden implications
 
 We do **not** claim to:
 
@@ -62,3 +68,4 @@ We do **not** claim to:
 - Replace hospital EHR systems
 - Be state-of-the-art on every MIMIC benchmark
 - Be “bias-free” or to have “solved fairness”
+- Provide operational cybersecurity or certify cyber resilience of a health system

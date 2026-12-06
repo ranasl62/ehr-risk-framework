@@ -41,7 +41,7 @@
           <tr><td>GET</td><td><code>/v1/meta</code></td><td>Governance metadata</td></tr>
           <tr><td>GET</td><td><code>/v1/model/schema</code></td><td>Feature columns + stats</td></tr>
           <tr><td>GET</td><td><code>/v1/model/metrics</code></td><td>Hold-out metrics</td></tr>
-          <tr><td>POST</td><td><code>/v1/predict</code></td><td>Risk + optional explanation</td></tr>
+          <tr><td>POST</td><td><code>/v1/predict</code></td><td>Risk + explanation + abstention (<code>ACCEPT</code> / <code>DEFER_TO_CLINICIAN</code>) + SHA-256</td></tr>
           <tr><td>POST</td><td><code>/v1/predict/batch</code></td><td>Score feature CSV cohort</td></tr>
           <tr><td>POST</td><td><code>/v1/predict/from-events</code></td><td>Events → features → score</td></tr>
         </tbody>
@@ -55,10 +55,11 @@
         <tbody>
           <tr><td>Workspace</td><td><code>/v1/workspace/status</code>, <code>/v1/workspace/config</code></td></tr>
           <tr><td>Datasets</td><td>list, health, profile, upload, from-path, from-form, from-sql, from-fhir, from-omop</td></tr>
-          <tr><td>Jobs</td><td>train, compare, leakage-audit, shap, fairness, hpo, drift, external-validate, external-validate-multi; get/list/cancel</td></tr>
+          <tr><td>Jobs</td><td>train, compare, leakage-audit, shap, fairness, hpo, drift, resilience / resilience-audit, external-validate, external-validate-multi; get/list/cancel</td></tr>
+          <tr><td>Cyber-resilience</td><td><code>POST /v1/jobs/resilience</code>, <code>GET /v1/resilience/{run_id}</code>, <code>GET /v1/reports/resilience</code></td></tr>
           <tr><td>Reports</td><td>summary, fairness, thresholds, drift, multi-site-validation, resilience, file, ZIP</td></tr>
           <tr><td>Registry / audit</td><td><code>/v1/registry</code>, <code>/v1/registry/rollback</code>, <code>/v1/audit/data-ops</code></td></tr>
-          <tr><td>Tasks / events / runs</td><td>task presets, event log, list/detail/promote run</td></tr>
+          <tr><td>Tasks / events / runs</td><td>task presets (incl. <code>cvd_*</code>), event log, list/detail/promote run</td></tr>
         </tbody>
       </table>
       <p class="muted">Real-use gap closures: <a href="../REAL_USE_GAPS.md">REAL_USE_GAPS.md</a>.</p>

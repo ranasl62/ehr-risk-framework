@@ -21,19 +21,22 @@ def client():
 
 @pytest.fixture()
 def ensure_model(tmp_path):
-    """Ensure MODEL_PATH exists for job entry checks."""
-    p = Path(MODEL_PATH)
-    if p.is_file():
-        yield p
-        return
-    from openhealth.safe_serialize import dump_artifact
+    """Ensure MODEL_PATH (or sibling .skops) exists for job entry checks."""
+    from openhealth.safe_serialize import dump_artifact, resolve_artifact_path
     from sklearn.linear_model import LogisticRegression
     import numpy as np
 
+    resolved = resolve_artifact_path(MODEL_PATH)
+    if resolved.is_file():
+        yield resolved
+        return
     clf = LogisticRegression().fit(np.array([[0.0], [1.0]]), np.array([0, 1]))
-    p.parent.mkdir(parents=True, exist_ok=True)
-    dump_artifact({"model": clf, "feature_columns": ["x"]}, p, write_sidecar=False)
-    yield p
+    Path(MODEL_PATH).parent.mkdir(parents=True, exist_ok=True)
+    out = dump_artifact(
+        {"model": clf, "feature_columns": ["x"]},
+        Path(MODEL_PATH).with_suffix(".skops"),
+    )
+    yield out
 
 
 def test_resilience_report_absent(client):
@@ -209,11 +212,19 @@ def test_cli_resilience(tmp_path: Path):
 
 def test_safe_serialize_warn_true(tmp_path: Path):
     from openhealth.safe_serialize import dump_artifact, load_artifact_checked
+    from sklearn.linear_model import LogisticRegression
+    import numpy as np
 
+    clf = LogisticRegression().fit(np.array([[0.0], [1.0]]), np.array([0, 1]))
     path = tmp_path / "w.pkl"
-    dump_artifact({"model": None, "feature_columns": ["a"]}, path)
+    dump_artifact(
+        {"model": clf, "feature_columns": ["a"]},
+        path,
+        allow_unsafe_pickle=True,
+        prefer_skops=False,
+    )
     with pytest.warns(UserWarning, match="pickle"):
-        load_artifact_checked(path, warn=True)
+        load_artifact_checked(path, warn=True, allow_unsafe_pickle=True)
 
 
 def test_mirror_to_shared_early_returns(tmp_path: Path):

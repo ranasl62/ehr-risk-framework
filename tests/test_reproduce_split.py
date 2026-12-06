@@ -40,17 +40,33 @@ def test_artifact_missing_data_path_raises_clear_error(tmp_path: Path):
         load_xy_groups_from_artifact(artifact)
 
 
-@pytest.mark.skipif(not Path(MODEL_PATH).exists(), reason="model.pkl not present")
 def test_artifact_split_roundtrip_rows():
-    art = joblib.load(MODEL_PATH)
+    from inference.predict import load_artifact
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    path = resolve_artifact_path(MODEL_PATH)
+    if not path.is_file():
+        pytest.skip("model artifact not present")
+    art = load_artifact(
+        path,
+        allow_unsafe_pickle=path.suffix.lower() == ".pkl",
+    )
     X_tr, X_te, y_tr, y_te, _, _ = split_train_test_from_artifact(art)
     assert len(X_tr) + len(X_te) == len(load_xy_groups_from_artifact(art)[0])
     assert len(y_tr) == len(X_tr) and len(y_te) == len(X_te)
 
 
-@pytest.mark.skipif(not Path(MODEL_PATH).exists(), reason="model.pkl not present")
 def test_patient_group_split_disjoint_when_configured():
-    art = joblib.load(MODEL_PATH)
+    from inference.predict import load_artifact
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    path = resolve_artifact_path(MODEL_PATH)
+    if not path.is_file():
+        pytest.skip("model artifact not present")
+    art = load_artifact(
+        path,
+        allow_unsafe_pickle=path.suffix.lower() == ".pkl",
+    )
     fe = art.get("feature_engineering") or {}
     if fe.get("split_method") != "patient_group":
         pytest.skip("artifact not trained with --split-by-patient")

@@ -44,11 +44,13 @@ Pin or override in `.env`: `IMAGE_API=…` · `IMAGE_WEB=…` (see [`.env.exampl
 |---------|-----------|-------------|--------|
 | `web` | **8080** | `ehr-risk-web:local` | Angular + nginx; proxies `/v1` → API |
 | `api` | **8000** | `ehr-risk-api:local` | FastAPI; OpenAPI at `/docs` |
-| `prepare` | — | same as API | One-shot: trains `model.pkl` if missing |
+| `prepare` | — | same as API | One-shot: trains `model.skops` (v2 default; legacy `.pkl` opt-in) if missing |
 
-Open http://127.0.0.1:8080 → Datasets → Train → Results → Predict.
+Open http://127.0.0.1:8080 → Datasets → Train → Results → Predict → Cyber-Resilience.
 
-**Persistence:** the repo directory is mounted into `api` / `prepare`, so `data/`, `reports/`, uploads, and `model.pkl` survive `docker compose down`. You still need a clone (or a directory with the same layout) even when pulling images.
+**Python deps (v2):** `pip install -r requirements.txt` includes `skops>=0.10` for safe model serialization.
+
+**Persistence:** the repo directory is mounted into `api` / `prepare`, so `data/`, `reports/`, uploads, and `model.skops` (+ sidecar; legacy `model.pkl` if opted in) survive `docker compose down`. You still need a clone (or a directory with the same layout) even when pulling images.
 
 **Optional API key:** set `API_KEY` in `.env`; send header `X-API-Key` (UI Config or curl).
 
@@ -57,7 +59,7 @@ Open http://127.0.0.1:8080 → Datasets → Train → Results → Predict.
 ```bash
 docker compose down              # stop containers (keeps images + host data)
 docker compose down --rmi local  # also remove project images
-# Host artifacts (optional): rm -f model.pkl; rm -rf reports/runs data/uploads/*
+# Host artifacts (optional): rm -f model.skops model.skops.meta.json model.pkl; rm -rf reports/runs data/uploads/*
 ```
 
 ### Useful Compose commands

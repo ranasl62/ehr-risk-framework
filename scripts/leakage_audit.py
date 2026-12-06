@@ -234,9 +234,12 @@ def audit_from_raw(
 
 
 def audit_from_artifact(artifact_path: Path) -> dict:
-    import joblib
+    from inference.predict import load_artifact
 
-    art = joblib.load(artifact_path)
+    art = load_artifact(
+        artifact_path,
+        allow_unsafe_pickle=str(artifact_path).endswith(".pkl"),
+    )
     fe = art.get("feature_engineering") or {}
     X, y, groups = load_xy_groups_from_artifact(art)
     split_method = fe.get("split_method", "random_row")

@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Predict — EHR Risk Framework</title>
-  <meta name="description" content="Schema form, risk charts, SHAP drivers" />
+  <meta name="description" content="Schema form, risk charts, SHAP drivers, abstention and SHA-256 badges (v2)" />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/site.css" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
@@ -20,7 +20,7 @@
   <main id="main" data-ui-page="ui-predict">
     <p class="muted crumb"><a href="/workbench">Workbench hub</a> · UI route <code>/predict</code></p>
     <h1 style="font-family:var(--display);font-size:2rem;margin:0 0 0.5rem">Predict</h1>
-    <p class="lede muted" style="max-width:42rem;margin:0 0 1rem">Schema-driven feature form from the loaded artifact — window-grouped inputs, risk charts, and optional SHAP drivers.</p>
+    <p class="lede muted" style="max-width:42rem;margin:0 0 1rem">Schema-driven feature form from the loaded artifact — window-grouped inputs, risk charts, optional SHAP drivers, plus v2 decision / SHA-256 badges.</p>
     <p class="banner">Demo screenshots only — never capture PHI.</p>
 
     <figure class="shot">
@@ -43,10 +43,12 @@
         <li>Include explanation (SHAP) toggle</li>
         <li>Keep values as next prediction input</li>
         <li>Charts: risk gauge, SHAP drivers, vs-median comparison</li>
+        <li><strong>Decision badge</strong> — <code>ACCEPT</code> / <code>DEFER_TO_CLINICIAN</code> from abstention guardrails</li>
+        <li><strong>Artifact SHA-256</strong> badge from skops sidecar (fail-closed on mismatch)</li>
         <li><strong>Export session JSON</strong> — features + prediction for lab notebooks (research only)</li>
         <li>Raw explanation JSON expandable</li>
       </ul>
-      <p class="muted"><a href="/api">Predict API</a> · <a href="/ui-results">Generate SHAP first</a> · <a href="../RESEARCH_WORKFLOW.md">Research workflow</a></p>
+      <p class="muted"><a href="/api">Predict API</a> · <a href="/features#cyber">Cyber-resilience</a> · <a href="/ui-results">Generate SHAP first</a> · <a href="../RESEARCH_WORKFLOW.md">Research workflow</a></p>
     </section>
 
   </main>

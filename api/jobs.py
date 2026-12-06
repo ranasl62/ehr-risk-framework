@@ -232,12 +232,12 @@ def run_train_job(rec: JobRecord, params: dict[str, Any]) -> None:
 
     run_id = params.get("run_id") or new_run_id(params.get("model_kind", "train"))
     run_dir = ensure_run(run_id)
-    model_out = run_dir / "model.pkl"
+    model_out = run_dir / "model.skops"
     windows = params.get("windows_days")
     windows_days = tuple(windows) if windows else None
     promote = bool(params.get("promote", True))
     rec.append(f"training {params.get('model_kind')} on {data_path.name} → run {run_id}")
-    run_training(
+    trained = run_training(
         data_path=data_path,
         model_path=model_out,
         model_kind=params.get("model_kind", "logreg"),
@@ -256,6 +256,12 @@ def run_train_job(rec: JobRecord, params: dict[str, Any]) -> None:
         label_col=params.get("label_col"),
         calibration_plot_path=run_dir / "calibration_holdout.png",
     )
+    if isinstance(trained, tuple) and len(trained) >= 4 and isinstance(trained[3], dict):
+        artifact = trained[3]
+        if artifact.get("_artifact_path"):
+            model_out = Path(artifact["_artifact_path"])
+    if not model_out.is_file() and (run_dir / "model.pkl").is_file():
+        model_out = run_dir / "model.pkl"
     # Promote calibration plot into shared reports/ for workspace checklist + ZIP
     cal_run = run_dir / "calibration_holdout.png"
     if cal_run.is_file():
@@ -278,7 +284,13 @@ def run_train_job(rec: JobRecord, params: dict[str, Any]) -> None:
 
     write_trust_pack(run_id, run_dir)
     if promote:
-        shutil.copy2(model_out, MODEL_PATH)
+        dest = Path(MODEL_PATH)
+        if model_out.suffix.lower() == ".skops" and dest.suffix.lower() == ".pkl":
+            dest = dest.with_suffix(".skops")
+        shutil.copy2(model_out, dest)
+        side = model_out.with_suffix(model_out.suffix + ".meta.json")
+        if side.is_file():
+            shutil.copy2(side, dest.with_suffix(dest.suffix + ".meta.json"))
         from openhealth.runs import promote_run
 
         # Sync shared reports + active_run_id (includes trust extras)
@@ -366,9 +378,13 @@ def run_fairness_job(rec: JobRecord, params: dict[str, Any]) -> None:
     from training.reproduce_split import split_train_test_from_artifact
     from utils.json_safe import json_safe
 
-    if not Path(MODEL_PATH).is_file():
-        raise FileNotFoundError("model.pkl missing — train first")
-    art = joblib.load(MODEL_PATH)
+    from inference.predict import load_artifact
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    art_path = resolve_artifact_path(MODEL_PATH)
+    if not art_path.is_file():
+        raise FileNotFoundError("model artifact missing — train first")
+    art = load_artifact(art_path, allow_unsafe_pickle=art_path.suffix.lower() == ".pkl")
     _, X_test, _, y_test, _, _ = split_train_test_from_artifact(art)
     model = art["model"]
     proba = model.predict_proba(X_test)[:, 1]
@@ -461,10 +477,16 @@ def run_drift_job(rec: JobRecord, params: dict[str, Any]) -> None:
     include_features = bool(params.get("include_feature_psi", True))
     n_bins = int(params.get("n_bins", 10))
 
-    art_path = Path(MODEL_PATH)
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    art_path = resolve_artifact_path(MODEL_PATH)
     if not art_path.is_file():
-        raise FileNotFoundError("model.pkl missing — train first (needed when score columns absent)")
-    artifact = load_artifact(art_path)
+        raise FileNotFoundError(
+            "model artifact missing — train first (needed when score columns absent)"
+        )
+    artifact = load_artifact(
+        art_path, allow_unsafe_pickle=art_path.suffix.lower() == ".pkl"
+    )
 
     ref_df = pd.read_csv(ref_path)
     cur_df = pd.read_csv(cur_path)
@@ -501,7 +523,7 @@ def run_drift_job(rec: JobRecord, params: dict[str, Any]) -> None:
 
 
 def run_resilience_job(rec: JobRecord, params: dict[str, Any]) -> None:
-    """Research-only resilience audit (stress + membership probe + hash verify)."""
+    """Research-only cyber-resilience audit (stress, anomaly/abstain, hash verify)."""
     import json
 
     from openhealth.resilience.report import build_resilience_report, write_resilience_report
@@ -509,16 +531,20 @@ def run_resilience_job(rec: JobRecord, params: dict[str, Any]) -> None:
     from openhealth.trust_pack import mirror_to_shared, resolve_active_run_id, write_trust_pack
     from utils.json_safe import json_safe
 
-    if not Path(MODEL_PATH).is_file():
-        raise FileNotFoundError("model.pkl missing — train first")
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    artifact = resolve_artifact_path(MODEL_PATH)
+    if not artifact.is_file():
+        raise FileNotFoundError("model artifact missing — train first")
 
     run_id = resolve_active_run_id(params.get("run_id"))
-    artifact = Path(MODEL_PATH)
     trust_pack = REPORTS_DIR / "trust_pack.json"
     if run_id:
         ensure_run(run_id)
         rd = run_path(run_id)
-        if (rd / "model.pkl").is_file():
+        if (rd / "model.skops").is_file():
+            artifact = rd / "model.skops"
+        elif (rd / "model.pkl").is_file():
             artifact = rd / "model.pkl"
         if (rd / "trust_pack.json").is_file():
             trust_pack = rd / "trust_pack.json"
@@ -529,17 +555,24 @@ def run_resilience_job(rec: JobRecord, params: dict[str, Any]) -> None:
         noise_std=float(params.get("noise_std", 0.1)),
         n_repeats=int(params.get("n_repeats", 3)),
         random_state=int(params.get("random_state", 0)),
+        epsilon_z=float(params.get("epsilon_z", 0.5)),
+        anomaly_contamination=float(params.get("anomaly_contamination", 0.05)),
+        abstain_keep_frac=float(params.get("abstain_keep_frac", 0.8)),
+        allow_unsafe_pickle=True,
     )
     shared = REPORTS_DIR / "resilience_report.json"
     write_resilience_report(report, shared)
+    rid = run_id or "latest"
+    res_dir = REPORTS_DIR / "resilience"
+    write_resilience_report(report, res_dir / f"{rid}.json")
     if run_id:
         rd = run_path(run_id)
         write_resilience_report(report, rd / "resilience_report.json")
         write_trust_pack(run_id, rd)
         mirror_to_shared(rd / "trust_pack.json", "trust_pack.json")
         mirror_to_shared(rd / "resilience_report.json", "resilience_report.json")
-    rec.result = {"report_path": str(shared), "summary": json_safe(report)}
-    rec.message = "resilience report written (research-only)"
+    rec.result = {"report_path": str(shared), "run_id": rid, "summary": json_safe(report)}
+    rec.message = "resilience report written (research-only cyber-resilience v2)"
 
 
 def run_leakage_audit_job(rec: JobRecord, params: dict[str, Any]) -> None:
@@ -559,12 +592,16 @@ def run_leakage_audit_job(rec: JobRecord, params: dict[str, Any]) -> None:
     sys.modules["leakage_audit_mod"] = mod
     spec.loader.exec_module(mod)
 
+    from openhealth.safe_serialize import resolve_artifact_path
+
     run_id = resolve_active_run_id(params.get("run_id"))
-    artifact = Path(MODEL_PATH)
+    artifact = resolve_artifact_path(MODEL_PATH)
     if run_id:
-        run_model = run_path(run_id) / "model.pkl"
-        if run_model.is_file():
-            artifact = run_model
+        for name in ("model.skops", "model.pkl"):
+            run_model = run_path(run_id) / name
+            if run_model.is_file():
+                artifact = run_model
+                break
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     if params.get("use_artifact") and artifact.is_file():
@@ -669,15 +706,22 @@ def run_shap_job(rec: JobRecord, params: dict[str, Any]) -> None:
     from openhealth.trust_pack import mirror_to_shared, resolve_active_run_id, write_trust_pack
     from training.reproduce_split import split_train_test_from_artifact
 
+    from inference.predict import load_artifact
+    from openhealth.safe_serialize import resolve_artifact_path
+
     run_id = resolve_active_run_id(params.get("run_id"))
-    model_path = Path(MODEL_PATH)
+    model_path = resolve_artifact_path(MODEL_PATH)
     if run_id:
-        run_model = run_path(run_id) / "model.pkl"
-        if run_model.is_file():
-            model_path = run_model
+        for name in ("model.skops", "model.pkl"):
+            run_model = run_path(run_id) / name
+            if run_model.is_file():
+                model_path = run_model
+                break
     if not model_path.is_file():
-        raise FileNotFoundError("model.pkl missing — train first")
-    art = joblib.load(model_path)
+        raise FileNotFoundError("model artifact missing — train first")
+    art = load_artifact(
+        model_path, allow_unsafe_pickle=model_path.suffix.lower() == ".pkl"
+    )
 
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     shared_out = REPORTS_DIR / "shap_summary.png"
@@ -738,12 +782,16 @@ def run_external_validate_job(rec: JobRecord, params: dict[str, Any]) -> None:
     from openhealth.trust_pack import mirror_to_shared, resolve_active_run_id, write_trust_pack
     from training.external_validate import external_validate, write_external_validation_report
 
+    from openhealth.safe_serialize import resolve_artifact_path
+
     run_id = resolve_active_run_id(params.get("run_id"))
-    model_path = Path(MODEL_PATH)
+    model_path = resolve_artifact_path(MODEL_PATH)
     if run_id:
-        rm = run_path(run_id) / "model.pkl"
-        if rm.is_file():
-            model_path = rm
+        for name in ("model.skops", "model.pkl"):
+            rm = run_path(run_id) / name
+            if rm.is_file():
+                model_path = rm
+                break
     data_path = Path(params["data_path"])
     if not data_path.is_absolute():
         data_path = PROJECT_ROOT / data_path
@@ -770,12 +818,16 @@ def run_multi_site_validate_job(rec: JobRecord, params: dict[str, Any]) -> None:
     from openhealth.trust_pack import mirror_to_shared, resolve_active_run_id, write_trust_pack
     from training.multi_site_validate import multi_site_validate, write_multi_site_report
 
+    from openhealth.safe_serialize import resolve_artifact_path
+
     run_id = resolve_active_run_id(params.get("run_id"))
-    model_path = Path(MODEL_PATH)
+    model_path = resolve_artifact_path(MODEL_PATH)
     if run_id:
-        rm = run_path(run_id) / "model.pkl"
-        if rm.is_file():
-            model_path = rm
+        for name in ("model.skops", "model.pkl"):
+            rm = run_path(run_id) / name
+            if rm.is_file():
+                model_path = rm
+                break
     sites = params.get("sites") or []
     rec.append(f"multi-site validate n_sites={len(sites)} run={run_id}")
     report = multi_site_validate(

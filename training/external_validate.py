@@ -16,11 +16,20 @@ from utils.config import PROJECT_ROOT, REPORTS_DIR
 from utils.json_safe import json_safe
 
 
+def _load_art(artifact_path: Path) -> dict[str, Any]:
+    from inference.predict import load_artifact
+
+    return load_artifact(
+        artifact_path,
+        allow_unsafe_pickle=artifact_path.suffix.lower() == ".pkl",
+    )
+
+
 def schema_hash_from_artifact(artifact_path: Path) -> str:
     """Frozen feature-contract fingerprint for external / multi-site validation."""
     import hashlib
 
-    art = joblib.load(artifact_path)
+    art = _load_art(artifact_path)
     cols = [str(c) for c in art.get("feature_columns") or []]
     fe = art.get("feature_engineering") or {}
     payload = json.dumps(
@@ -50,12 +59,15 @@ def external_validate(
     label_col: str | None = None,
     site_id: str | None = None,
 ) -> dict[str, Any]:
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    artifact_path = resolve_artifact_path(artifact_path)
     if not artifact_path.is_file():
         raise FileNotFoundError(f"model artifact missing: {artifact_path}")
     if not data_path.is_file():
         raise FileNotFoundError(f"external data not found: {data_path}")
 
-    art = joblib.load(artifact_path)
+    art = _load_art(artifact_path)
     model = art["model"]
     feature_columns = list(art.get("feature_columns") or [])
     if not feature_columns:

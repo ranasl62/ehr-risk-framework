@@ -85,6 +85,7 @@ def compare_models(
             feature_inclusive=feature_inclusive,
             label_col=label_col,
         )
+        written = Path(artifact.get("_artifact_path") or model_path)
         eval_report = build_evaluation_report(
             artifact["model"],
             X_test,
@@ -93,9 +94,9 @@ def compare_models(
         metrics = eval_report.get("metrics") or {}
         save_json(out_dir / f"eval_{tag}.json", eval_report)
         try:
-            rel_model = str(model_path.relative_to(PROJECT_ROOT))
+            rel_model = str(written.relative_to(PROJECT_ROOT))
         except ValueError:
-            rel_model = str(model_path)
+            rel_model = str(written)
         rows.append(
             {
                 "model": kind,
@@ -118,7 +119,13 @@ def compare_models(
             src = Path(best["model_path"])
             if not src.is_absolute():
                 src = PROJECT_ROOT / src
-            shutil.copy2(src, MODEL_PATH)
+            dest = Path(MODEL_PATH)
+            if src.suffix.lower() == ".skops" and dest.suffix.lower() == ".pkl":
+                dest = dest.with_suffix(".skops")
+            shutil.copy2(src, dest)
+            side = src.with_suffix(src.suffix + ".meta.json")
+            if side.is_file():
+                shutil.copy2(side, dest.with_suffix(dest.suffix + ".meta.json"))
             best_eval = out_dir / f"eval_{best['model']}.json"
             if best_eval.is_file():
                 shutil.copy2(best_eval, REPORTS_DIR / "evaluation_report.json")

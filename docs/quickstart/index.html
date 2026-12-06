@@ -60,7 +60,7 @@ docker compose -f docker-compose.yml -f docker-compose.publish.yml up
           <tr><td>Results ZIP</td><td><a href="http://127.0.0.1:8000/v1/reports/download.zip">/v1/reports/download.zip</a></td><td>—</td></tr>
         </tbody>
       </table>
-      <p class="muted"><code>data/</code>, <code>reports/</code>, and <code>model.pkl</code> persist on the host. Demo data only — no PHI. For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. · <a href="mailto:support@larucare.com">support@larucare.com</a>.</p>
+      <p class="muted"><code>data/</code>, <code>reports/</code>, and <code>model.skops</code> (v2 default; legacy <code>.pkl</code> opt-in) persist on the host. Demo data only — no PHI. For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. · <a href="mailto:support@larucare.com">support@larucare.com</a>.</p>
     </section>
 
     <section class="section">
@@ -102,7 +102,7 @@ docker pull ranasl62/ehr-risk-web:latest</code></pre>
 <pre><code>docker compose down                 # stop stack (keeps host data)
 docker compose down --rmi local     # also remove project images
 # optional host cleanup:
-# rm -f model.pkl; rm -rf reports/runs data/uploads/*</code></pre>
+# rm -f model.skops model.skops.meta.json model.pkl; rm -rf reports/runs data/uploads/*</code></pre>
     </section>
 
     <section class="section">

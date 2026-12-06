@@ -1,7 +1,6 @@
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 
 from inference.validation import validate_feature_dict
@@ -20,24 +19,36 @@ def risk_level_from_probability(
     return "low"
 
 
-def load_artifact(path: str | Path | None = None) -> dict[str, Any]:
-    p = Path(path or MODEL_PATH)
+def load_artifact(
+    path: str | Path | None = None,
+    *,
+    expected_sha256: str | None = None,
+    allow_unsafe_pickle: bool = False,
+    require_hash: bool = False,
+) -> dict[str, Any]:
+    """Load model artifact (skops preferred; pickle only with allow_unsafe_pickle)."""
+    from openhealth.safe_serialize import load_artifact_checked, resolve_artifact_path
+
+    p = resolve_artifact_path(path or MODEL_PATH)
     if not p.exists():
         raise FileNotFoundError(f"Missing model artifact: {p}. Run: python -m training.train")
-    try:
-        from openhealth.safe_serialize import warn_untrusted_pickle
-
-        warn_untrusted_pickle(p)
-    except Exception:
-        pass
-    art: dict[str, Any] = joblib.load(p)
-    fc = art.get("feature_columns")
-    if fc is not None:
-        art["feature_columns"] = [str(c) for c in list(fc)]
-    return art
+    return load_artifact_checked(
+        p,
+        expected_sha256=expected_sha256,
+        warn=True,
+        allow_unsafe_pickle=allow_unsafe_pickle,
+        require_hash=require_hash,
+    )
 
 
-def predict_row(features: dict[str, float], artifact: dict | None = None) -> dict[str, Any]:
+def predict_row(
+    features: dict[str, float],
+    artifact: dict | None = None,
+    *,
+    apply_guards: bool = True,
+    mid_low: float = 0.4,
+    mid_high: float = 0.6,
+) -> dict[str, Any]:
     art = artifact or load_artifact()
     model = art["model"]
     cols: list[str] = art["feature_columns"]
@@ -45,12 +56,38 @@ def predict_row(features: dict[str, float], artifact: dict | None = None) -> dic
     row = np.array([[float(features[c]) for c in cols]])
     proba = float(model.predict_proba(row)[0, 1])
     cls = int(model.predict(row)[0])
-    return {
+    out: dict[str, Any] = {
         "risk_probability": proba,
         "risk_class": cls,
         "risk_score": proba,
         "risk_level": risk_level_from_probability(proba),
+        "artifact_sha256": art.get("_artifact_sha256"),
+        "artifact_format": art.get("artifact_format"),
     }
+    if apply_guards:
+        from inference.abstention import decide_abstention
+        from preprocessing.plausibility import (
+            check_feature_plausibility,
+            multivariate_sbp_dbp_rule,
+        )
+
+        plaus = check_feature_plausibility(features)
+        multi = multivariate_sbp_dbp_rule(features)
+        if multi:
+            plaus = dict(plaus)
+            plaus["ok"] = False
+            plaus["findings"] = list(plaus.get("findings") or []) + [multi]
+            plaus["n_flagged"] = len(plaus["findings"])
+        decision = decide_abstention(
+            probability=proba,
+            plausibility_ok=bool(plaus["ok"]),
+            mid_low=mid_low,
+            mid_high=mid_high,
+        )
+        out["plausibility"] = plaus
+        out["abstention"] = decision
+        out["decision"] = decision["decision"]
+    return out
 
 
 def predict_dataframe(
@@ -59,6 +96,7 @@ def predict_dataframe(
     *,
     id_column: str | None = "patient_id",
     max_rows: int = 50_000,
+    apply_guards: bool = True,
 ) -> dict[str, Any]:
     """Score a tabular feature frame aligned to ``artifact['feature_columns']``.
 
@@ -90,6 +128,14 @@ def predict_dataframe(
     proba = model.predict_proba(X)[:, 1]
     cls = model.predict(X).astype(int)
 
+    plaus_mask = None
+    if apply_guards:
+        from preprocessing.plausibility import check_matrix_plausibility
+
+        plaus_mask = np.asarray(
+            check_matrix_plausibility(X, cols)["row_mask_flagged"], dtype=bool
+        )
+
     rows: list[dict[str, Any]] = []
     for i in range(len(df)):
         item: dict[str, Any] = {
@@ -101,16 +147,25 @@ def predict_dataframe(
         }
         if id_column and id_column in df.columns:
             item[id_column] = df.iloc[i][id_column]
+        if apply_guards:
+            from inference.abstention import decide_abstention
+
+            item["decision"] = decide_abstention(
+                probability=float(proba[i]),
+                plausibility_ok=not bool(plaus_mask[i]) if plaus_mask is not None else True,
+            )["decision"]
         rows.append(item)
 
     return {
         "n_rows": len(rows),
         "feature_columns": cols,
         "rows": rows,
+        "artifact_sha256": art.get("_artifact_sha256"),
         "summary": {
             "mean_risk": float(np.mean(proba)),
             "high_risk_n": int(np.sum(proba > 0.7)),
             "medium_risk_n": int(np.sum((proba > 0.4) & (proba <= 0.7))),
             "low_risk_n": int(np.sum(proba <= 0.4)),
+            "n_defer": int(sum(1 for r in rows if r.get("decision") == "DEFER_TO_CLINICIAN")),
         },
     }

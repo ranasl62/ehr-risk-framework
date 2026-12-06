@@ -1,0 +1,87 @@
+.cr-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.cr-header h1 {
+  margin: 0 0 0.35rem;
+  font-size: 1.75rem;
+}
+
+.lede {
+  color: #3d4a55;
+  max-width: 42rem;
+  line-height: 1.45;
+}
+
+.cr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin: 1.25rem 0;
+}
+
+.cr-controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.cr-controls input {
+  min-width: 10rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.btn {
+  border: 1px solid #c5d0da;
+  background: #fff;
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.btn.primary {
+  background: #0f3d4c;
+  color: #fff;
+  border-color: #0f3d4c;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.err {
+  color: #8a1f1f;
+}
+
+.meta {
+  font-size: 0.85rem;
+  color: #5a6a76;
+}
+
+.cr-section {
+  margin-top: 1.75rem;
+}
+
+.cr-section h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.5rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #e2e8ee;
+  text-align: left;
+  padding: 0.45rem 0.35rem;
+}

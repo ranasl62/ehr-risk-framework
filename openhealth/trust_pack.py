@@ -17,6 +17,7 @@ TRUST_PACK_NAME = "trust_pack.json"
 
 # Artifacts that belong in a research trust pack (per run).
 TRUST_ARTIFACTS = (
+    "model.skops",
     "model.pkl",
     "evaluation_report.json",
     "feature_importance.json",

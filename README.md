@@ -2,16 +2,16 @@
 
 [![CI](https://github.com/ranasl62/ehr-risk-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/ranasl62/ehr-risk-framework/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-2.0.0-informational.svg)](CHANGELOG.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21448693.svg)](https://doi.org/10.5281/zenodo.21448693)
 [![Docs](https://img.shields.io/badge/docs-ehr.larucare.com-2a6b5a)](https://ehr.larucare.com/)
 [![Live demo](https://img.shields.io/badge/demo-ehr--risk--framework.larucare.com-2a6b5a)](https://ehr-risk-framework.larucare.com/)
 
-**An open-source framework for leakage-safe, calibrated, and explainable EHR risk prediction.**
+**An open-source framework for leakage-safe, calibrated, explainable, and cyber-resilient EHR / CVD risk prediction (research).**
 
-Leakage-aware **clinical machine learning** workbench for research and education: temporal splits, leakage audits, Brier/ECE calibration, SHAP, FastAPI + Angular + Docker.  
-Default demos cover chronic-disease-style horizons; any binary outcome with an index time and horizon can use the same pipeline (see `tasks/`).  
-Package `openhealth` · CLI `ehr-ai`.
+Leakage-aware **clinical machine learning** workbench for research and education: temporal splits, leakage audits, Brier/ECE calibration, SHAP, skops artifact integrity, cyber-resilience stress tests, FastAPI + Angular + Docker.  
+Default demos cover chronic-disease-style and CVD task presets (`tasks/cvd_*.yaml`); any binary outcome with an index time and horizon can use the same pipeline.  
+Package `openhealth` · CLI `ehr-ai` · version **2.0.0**.
 
 > **For research and education only.** Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
 
@@ -32,6 +32,7 @@ Ad-hoc notebooks often skip index-time integrity, calibration, and reproducible 
 | Blog / tutorials | [Prevent data leakage](https://ehr.larucare.com/blog/prevent-data-leakage-clinical-ai/) · [Risk model quickstart](https://ehr.larucare.com/blog/ehr-risk-prediction-quickstart/) |
 | Compare / alternatives | [vs notebooks](https://ehr.larucare.com/compare/vs-ad-hoc-notebooks/) · [vs opaque AutoML](https://ehr.larucare.com/alternatives/opaque-clinical-automl/) |
 | Architecture | [`ARCHITECTURE.md`](ARCHITECTURE.md) |
+| Cyber-resilience | [`docs/cyber_resilience.md`](docs/cyber_resilience.md) · [`docs/safe_serialization.md`](docs/safe_serialization.md) · [`docs/abstention_guardrails.md`](docs/abstention_guardrails.md) · [`docs/threat_model.md`](docs/threat_model.md) |
 | Research workflow | [`docs/RESEARCH_WORKFLOW.md`](docs/RESEARCH_WORKFLOW.md) · [`docs/GAP_CLOSURES.md`](docs/GAP_CLOSURES.md) |
 | Install | [`INSTALLATION.md`](INSTALLATION.md) |
 | PhysioNet deposit | [`PHYSIONET.md`](PHYSIONET.md) · build: `scripts/build_physionet_package.sh` |
@@ -53,8 +54,9 @@ git clone https://github.com/ranasl62/ehr-risk-framework.git
 cd ehr-risk-framework
 pip install -e .
 PYTHONPATH=. python -m training.train --format longitudinal --data data/raw/ehr_data.csv --model logreg --split-by-patient
-PYTHONPATH=. python scripts/leakage_audit.py --artifact model.pkl
-PYTHONPATH=. python -m openhealth.cli resilience --artifact model.pkl --out reports/resilience_report.json
+# Default artifact is model.skops (+ SHA-256 sidecar); legacy .pkl needs --allow-unsafe-pickle
+PYTHONPATH=. python scripts/leakage_audit.py --artifact model.skops
+PYTHONPATH=. python -m openhealth.cli resilience --artifact model.skops --epsilon-z 0.5 --out reports/resilience_report.json
 # Optional fairness (Fairlearn if installed): POST /v1/jobs/fairness or scripts/fairness_report.py
 ```
 

@@ -123,6 +123,19 @@ class ResilienceJobBody(BaseModel):
     noise_std: float = 0.1
     n_repeats: int = Field(default=3, ge=1, le=20)
     random_state: int = 0
+    epsilon_z: float = Field(
+        default=0.5,
+        ge=0.0,
+        le=5.0,
+        description="Bounded L∞ feature-shift budget in training z-score units",
+    )
+    anomaly_contamination: float = Field(default=0.05, gt=0.0, lt=0.5)
+    abstain_keep_frac: float = Field(
+        default=0.8,
+        gt=0.0,
+        le=1.0,
+        description="Fraction of lowest-anomaly rows to keep when refusing to score",
+    )
 
 
 class DriftJobBody(BaseModel):
@@ -356,10 +369,16 @@ def get_threshold_points(_: bool = AuthDep):
             return json_safe({"present": True, **json.loads(path.read_text(encoding="utf-8"))})
         except Exception:
             pass
-    if not Path(MODEL_PATH).is_file():
-        raise HTTPException(status_code=404, detail="model.pkl missing — train first")
+    from inference.predict import load_artifact
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    art_path = resolve_artifact_path(MODEL_PATH)
+    if not art_path.is_file():
+        raise HTTPException(status_code=404, detail="model artifact missing — train first")
     try:
-        art = joblib.load(MODEL_PATH)
+        art = load_artifact(
+            art_path, allow_unsafe_pickle=art_path.suffix.lower() == ".pkl"
+        )
         _, X_test, _, y_test, _, _ = split_train_test_from_artifact(art)
         proba = art["model"].predict_proba(X_test)[:, 1]
         y_true = y_test.to_numpy() if hasattr(y_test, "to_numpy") else np.asarray(y_test)
@@ -404,13 +423,44 @@ def start_fairness(body: FairnessJobBody, _: bool = AuthDep):
 
 @router.post("/jobs/resilience-audit")
 def start_resilience(body: ResilienceJobBody | None = None, _: bool = AuthDep):
-    """Research-only model integrity stress test (not a cybersecurity product)."""
+    """Research-only cyber-resilience audit (not a hospital cybersecurity product)."""
     params = (body or ResilienceJobBody()).model_dump()
     try:
         rec = submit_job("resilience_audit", lambda r: run_resilience_job(r, params))
     except RuntimeError as e:
         raise HTTPException(status_code=409, detail=str(e)) from e
     return _job_public(rec)
+
+
+@router.post("/jobs/resilience")
+def start_resilience_v2(body: ResilienceJobBody | None = None, _: bool = AuthDep):
+    """Alias for v2 cyber-resilience suite job (same worker as resilience-audit)."""
+    return start_resilience(body, _)
+
+
+@router.get("/resilience/{run_id}")
+def get_resilience_by_run(run_id: str, _: bool = AuthDep):
+    """Fetch cyber-resilience report for a run (research-only)."""
+    import json
+    import re
+
+    from utils.config import REPORTS_DIR
+
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", run_id):
+        raise HTTPException(status_code=400, detail="invalid run_id")
+    candidates = [
+        REPORTS_DIR / "resilience" / f"{run_id}.json",
+        REPORTS_DIR / "runs" / run_id / "resilience_report.json",
+        REPORTS_DIR / "resilience_report.json",
+    ]
+    path = next((p for p in candidates if p.is_file()), None)
+    if path is None:
+        return {"present": False, "run_id": run_id, "reason": "no resilience report for run"}
+    try:
+        body = json.loads(path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as e:
+        raise HTTPException(status_code=500, detail=f"invalid resilience report: {e}") from e
+    return {"present": True, "run_id": run_id, "path": str(path), "report": body}
 
 
 @router.post("/jobs/drift")

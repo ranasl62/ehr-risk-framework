@@ -168,3 +168,35 @@ pre {
   .chart-grid { grid-template-columns: 1fr; }
   .card.wide { grid-column: auto; }
 }
+
+.decision-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  align-items: center;
+  margin: 0.35rem 0 0.5rem;
+}
+.badge {
+  display: inline-block;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  border: 1px solid #c5d0da;
+  background: #f4f7f9;
+}
+.badge.accept {
+  background: #e7f5ee;
+  border-color: #8fbfa3;
+  color: #1d5c3a;
+}
+.badge.defer {
+  background: #fff4e8;
+  border-color: #e0b07a;
+  color: #7a4a12;
+}
+.hash-badge {
+  font-size: 0.78rem;
+  color: #5a6a76;
+  font-family: ui-monospace, monospace;
+}

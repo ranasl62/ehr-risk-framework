@@ -54,6 +54,8 @@ Demo data only — never capture PHI.
 | `/architecture` · `/api` · `/data` | Deep technical |
 | `/limits` · `/help` · `/cite` | Boundaries, full guide library, contact |
 
+Repo Markdown (not mirrored as HTML folders): `cyber_resilience.md`, `safe_serialization.md`, `abstention_guardrails.md`, `threat_model.md`, `RESEARCH_WORKFLOW.md` — linked from Features / Help / Limits.
+
 Navigation, feedback strip, continue-reading, and footer map: `assets/site.js`.
 
 ## Framing
