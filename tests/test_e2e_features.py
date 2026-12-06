@@ -271,6 +271,7 @@ def test_e2e_fairness_and_resilience_jobs(api: httpx.Client) -> None:
     assert body.get("research_only") is True
     assert body.get("not_a_security_product") is True
     assert "tabular_stress" in body or "membership_probe" in body
+    assert body.get("cyber_resilience_version") == 2 or "bounded_linf_stress" in body or "input_integrity" in body
 
 
 def test_e2e_real_use_gaps_paths(api: httpx.Client) -> None:

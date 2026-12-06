@@ -269,9 +269,31 @@ export class ApiService {
     });
   }
 
+  startResilienceJob(body: {
+    run_id?: string | null;
+    n_repeats?: number;
+    epsilon_z?: number;
+  } = {}): Observable<JobInfo> {
+    return this.http.post<JobInfo>(`${this.base}/v1/jobs/resilience`, body);
+  }
+
+  getResilience(runId: string): Observable<ResilienceReportResponse> {
+    return this.http.get<ResilienceReportResponse>(
+      `${this.base}/v1/resilience/${encodeURIComponent(runId)}`
+    );
+  }
+
   meta(): Observable<unknown> {
     return this.http.get(`${this.base}/v1/meta`);
   }
+}
+
+export interface ResilienceReportResponse {
+  present: boolean;
+  run_id?: string;
+  reason?: string;
+  path?: string;
+  report?: Record<string, unknown>;
 }
 
 export interface DatasetDeleteResult {
@@ -582,4 +604,15 @@ export interface PredictResult {
   risk_probability: number;
   risk_level: string;
   explanation?: unknown;
+  decision?: 'ACCEPT' | 'DEFER_TO_CLINICIAN' | string;
+  artifact_sha256?: string;
+  artifact_format?: string;
+  abstention?: {
+    decision?: string;
+    reasons?: string[];
+  };
+  plausibility?: {
+    ok?: boolean;
+    n_flagged?: number;
+  };
 }

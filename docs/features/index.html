@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Features — EHR Risk Framework</title>
-  <meta name="description" content="Detailed feature guide: ingest, health, training, leakage, calibration, SHAP, analytics, predict API." />
+  <meta name="description" content="Detailed feature guide: ingest, health, training, leakage, calibration, SHAP, cyber-resilience, skops integrity, abstention, analytics, predict API." />
   <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:wght@600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../assets/site.css" />
   <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml" />
@@ -59,6 +59,7 @@
         <li><a href="#features-ml">Feature engineering</a></li>
         <li><a href="#train">Train &amp; compare</a></li>
         <li><a href="#trust">Trust surfaces</a></li>
+        <li><a href="#cyber">Cyber-resilience (v2)</a></li>
         <li><a href="#ui">Workbench UI</a></li>
         <li><a href="#serve">Serve &amp; explain</a></li>
         <li><a href="#ext">Extensibility</a></li>
@@ -139,22 +140,39 @@
           <tr><td>Research wizard</td><td>Nav <strong>Research</strong> / route <code>/research</code></td><td>Guided health → train → trust → leakage → external → export</td></tr>
           <tr><td>Methods + ZIP</td><td>Results / wizard download (optional <code>run_id</code>)</td><td><code>methods.md</code> + <code>download.zip</code></td></tr>
           <tr><td>Operating points</td><td>Results → Threshold table / <code>GET /v1/reports/thresholds</code></td><td>Computed from evaluation scores; optional file <code>reports/threshold_operating_points.json</code> when written</td></tr>
+          <tr><td>Cyber-resilience suite</td><td>Nav <strong>Cyber-Resilience</strong> / <code>POST /v1/jobs/resilience</code></td><td><code>resilience_report.json</code> · <code>GET /v1/resilience/{run_id}</code></td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="section" id="cyber">
+      <h2>Cyber-resilience (v2 pillar)</h2>
+      <p class="muted" style="max-width:42rem">Research evaluation of tabular CVD / EHR model integrity — not hospital cybersecurity, SaMD, or SOC tooling. Markdown guides in the repo: <a href="https://github.com/ranasl62/ehr-risk-framework/blob/main/docs/cyber_resilience.md">cyber_resilience.md</a> · <a href="https://github.com/ranasl62/ehr-risk-framework/blob/main/docs/safe_serialization.md">safe_serialization.md</a> · <a href="https://github.com/ranasl62/ehr-risk-framework/blob/main/docs/abstention_guardrails.md">abstention_guardrails.md</a> · <a href="https://github.com/ranasl62/ehr-risk-framework/blob/main/docs/threat_model.md">threat_model.md</a>.</p>
+      <table class="data">
+        <thead><tr><th>Capability</th><th>Where</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>skops + SHA-256</td><td><code>openhealth.safe_serialize</code></td><td>Default <code>model.skops</code>; legacy <code>.pkl</code> only with <code>--allow-unsafe-pickle</code></td></tr>
+          <tr><td>Plausibility + poison screen</td><td>ingest / predict</td><td>Physiological ranges · IsolationForest / Mahalanobis</td></tr>
+          <tr><td>Abstention</td><td><code>POST /v1/predict</code> · Predict UI</td><td><code>ACCEPT</code> / <code>DEFER_TO_CLINICIAN</code> + SHA-256 badge</td></tr>
+          <tr><td>ℓ∞ evasion / poisoning / SHAP RBO</td><td><code>ehr-ai resilience</code></td><td>ε curves, label-flip tables, top-k stability</td></tr>
+          <tr><td>Federated sim</td><td><code>ehr-ai federated-sim</code></td><td>Non-IID multi-site sandbox; optional toy ε-DP</td></tr>
+          <tr><td>CVD task presets</td><td><code>tasks/cvd_*.yaml</code></td><td>30-day readmission, acute MI, MACE horizon</td></tr>
         </tbody>
       </table>
     </section>
 
     <section class="section" id="ui">
       <h2>Angular workbench</h2>
-      <p>Pages: Home, <strong>Research</strong> (wizard), Datasets, Train, Results, Analytics, Config, Predict, Docs. Use header <strong>Take tour</strong> for a per-page spotlight with short docs (Next / Back / Skip; optional “don’t auto-start”). Datasets can hide bundled demos, browse tabular rows, and delete selected allowed files; themes and density live in Config. End-to-end study loop: <a href="/research-workflow/">Research workflow</a>. See the <a href="/workbench">annotated screenshot tour</a>.</p>
+      <p>Pages: Home, <strong>Research</strong> (wizard), Datasets, Train, Results, Analytics, Config, Predict, <strong>Cyber-Resilience</strong>, Docs. Use header <strong>Take tour</strong> for a per-page spotlight with short docs (Next / Back / Skip; optional “don’t auto-start”). Datasets can hide bundled demos, browse tabular rows, and delete selected allowed files; themes and density live in Config. End-to-end study loop: <a href="/research-workflow/">Research workflow</a>. See the <a href="/workbench">annotated screenshot tour</a>.</p>
     </section>
 
     <section class="section" id="serve">
       <h2>Serve &amp; explain</h2>
       <ul>
         <li><code>GET /v1/model/schema</code> — feature columns + optional input stats (medians)</li>
-        <li><code>POST /v1/predict</code> — risk probability / level + optional SHAP explanation</li>
-        <li>Predict page — schema-driven form; <strong>Export session JSON</strong> for lab notebooks</li>
-        <li>Results ZIP — metrics, audits, figures, trust pack (demo data only in public repos)</li>
+        <li><code>POST /v1/predict</code> — risk probability / level, optional SHAP, abstention decision, artifact SHA-256</li>
+        <li>Predict page — schema-driven form; <strong>ACCEPT / DEFER</strong> badges; <strong>Export session JSON</strong></li>
+        <li>Results ZIP — metrics, audits, figures, trust pack, resilience report (demo data only in public repos)</li>
       </ul>
     </section>
 

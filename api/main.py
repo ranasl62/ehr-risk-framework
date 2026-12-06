@@ -129,12 +129,32 @@ class PredictFromEventsBody(BaseModel):
 
 @lru_cache(maxsize=1)
 def get_artifact():
-    if not Path(MODEL_PATH).exists():
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    path = resolve_artifact_path(MODEL_PATH)
+    if not path.exists():
         raise HTTPException(
             status_code=503,
             detail=f"No model at {MODEL_PATH}. Run: python -m training.train",
         )
-    return load_artifact(MODEL_PATH)
+    try:
+        import os
+
+        allow_pkl = os.environ.get("EHR_ALLOW_UNSAFE_PICKLE", "").strip() in {
+            "1",
+            "true",
+            "yes",
+        }
+        return load_artifact(
+            path,
+            allow_unsafe_pickle=allow_pkl or path.suffix.lower() == ".pkl",
+            require_hash=path.suffix.lower() == ".skops",
+        )
+    except ValueError as e:
+        # Provenance / hash mismatch — fail closed
+        raise HTTPException(status_code=422, detail=str(e)) from e
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"model load failed: {e}") from e
 
 
 def artifact_dep() -> dict[str, Any]:
@@ -149,7 +169,9 @@ def _predict_row_http(features: dict[str, float], artifact: dict[str, Any]) -> d
     try:
         return predict_row(features, artifact=artifact)
     except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e)) from e
+        msg = str(e)
+        code = 422 if "hash" in msg.lower() or "sha256" in msg.lower() else 400
+        raise HTTPException(status_code=code, detail=msg) from e
 
 
 @app.get("/")
@@ -175,19 +197,26 @@ def home():
 @app.get("/health")
 def health():
     """Liveness: process up and model file on disk (fast — use for k8s liveness)."""
-    present = Path(MODEL_PATH).exists()
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    resolved = resolve_artifact_path(MODEL_PATH)
+    present = resolved.exists()
     return {
         "status": "ok" if present else "degraded",
         "model_file_present": present,
-        "model_path": str(MODEL_PATH),
+        "model_path": str(resolved if present else MODEL_PATH),
     }
 
 
 @app.get("/v1/ready")
 def readiness():
     """Readiness: artifact loads successfully (use for load balancers; heavier than /health)."""
-    present = Path(MODEL_PATH).exists()
-    if not present:
+    import os
+
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    path = resolve_artifact_path(MODEL_PATH)
+    if not path.exists():
         return JSONResponse(
             status_code=503,
             content={
@@ -197,18 +226,23 @@ def readiness():
             },
         )
     try:
-        load_artifact(MODEL_PATH)
+        allow_pkl = os.environ.get("EHR_ALLOW_UNSAFE_PICKLE", "").strip() in {
+            "1",
+            "true",
+            "yes",
+        } or path.suffix.lower() == ".pkl"
+        load_artifact(path, allow_unsafe_pickle=allow_pkl)
     except Exception as e:
         return JSONResponse(
             status_code=503,
             content={
                 "ready": False,
                 "reason": "model_load_failed",
-                "model_path": str(MODEL_PATH),
+                "model_path": str(path),
                 "error": str(e),
             },
         )
-    return {"ready": True, "model_path": str(MODEL_PATH)}
+    return {"ready": True, "model_path": str(path)}
 
 
 @app.get("/v1/meta")
@@ -217,7 +251,9 @@ def api_meta():
     return {
         "api_version": app.version,
         "model_path_configured": str(MODEL_PATH),
-        "model_file_present": Path(MODEL_PATH).exists(),
+        "model_file_present": __import__(
+            "openhealth.safe_serialize", fromlist=["resolve_artifact_path"]
+        ).resolve_artifact_path(MODEL_PATH).exists(),
         "clinical_use": "prohibited_without_validation",
         "description": (
             "For research and education only. Outputs are not clinical recommendations "

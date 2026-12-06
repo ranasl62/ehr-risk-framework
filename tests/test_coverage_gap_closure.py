@@ -511,7 +511,7 @@ def test_jobs_fairness_groups_missing_and_require(tmp_path, monkeypatch):
     # Drift: files exist but model missing
     ref = PROJECT_ROOT / "data" / "uploads" / "drift_cov_ref.csv"
     ref.write_text("patient_id,label\n1,0\n", encoding="utf-8")
-    with pytest.raises(FileNotFoundError, match="model.pkl"):
+    with pytest.raises(FileNotFoundError, match="model artifact missing"):
         jobs_mod.run_drift_job(
             rec2,
             {

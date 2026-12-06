@@ -22,7 +22,10 @@ def _cmd_doctor(_: argparse.Namespace) -> int:
     print(f"  synthetic CSV: {'OK' if synth.is_file() else 'MISSING'}")
     print(f"  tasks/: {'OK' if (PROJECT_ROOT / 'tasks').is_dir() else 'MISSING'}")
     print(f"  LIMITATIONS.md: {'OK' if (PROJECT_ROOT / 'LIMITATIONS.md').is_file() else 'MISSING'}")
-    print(f"  model.pkl: {'present' if Path(MODEL_PATH).is_file() else 'not trained yet'}")
+    from openhealth.safe_serialize import resolve_artifact_path
+
+    _m = resolve_artifact_path(MODEL_PATH)
+    print(f"  model artifact: {'present' if _m.is_file() else 'not trained yet'} ({_m.name})")
     docker = shutil.which("docker")
     print(f"  docker: {'OK' if docker else 'not found (native uvicorn path OK)'}")
     if not demo.is_file() and not synth.is_file():
@@ -207,7 +210,10 @@ def _cmd_predict(args: argparse.Namespace) -> int:
 def _cmd_ingest(args: argparse.Namespace) -> int:
     import json
 
+    import pandas as pd
+
     from preprocessing.data_source import DataSourceError
+    from preprocessing.plausibility import check_matrix_plausibility
     from preprocessing.real_data import ingest_clinical_csv
 
     try:
@@ -220,29 +226,79 @@ def _cmd_ingest(args: argparse.Namespace) -> int:
     except (DataSourceError, FileNotFoundError, ValueError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
+    out_path = Path(args.out)
+    if out_path.is_file():
+        try:
+            df = pd.read_csv(out_path, nrows=5000)
+            numeric = df.select_dtypes(include="number")
+            if len(numeric.columns) >= 1 and len(numeric) >= 1:
+                plaus = check_matrix_plausibility(
+                    numeric.to_numpy(dtype=float),
+                    [str(c) for c in numeric.columns],
+                )
+                meta["plausibility"] = {
+                    k: plaus[k]
+                    for k in (
+                        "ok",
+                        "n_rows",
+                        "n_rows_flagged",
+                        "row_flag_rate",
+                        "n_cells_flagged",
+                    )
+                }
+        except Exception as exc:  # noqa: BLE001 — best-effort research check
+            meta["plausibility_error"] = str(exc)
     print(json.dumps(meta, indent=2, default=str))
     return 0
 
 
 def _cmd_resilience(args: argparse.Namespace) -> int:
     from openhealth.resilience.report import build_resilience_report, write_resilience_report
+    from openhealth.safe_serialize import resolve_artifact_path
     from utils.config import MODEL_PATH
 
-    artifact = Path(args.artifact or MODEL_PATH)
+    artifact = resolve_artifact_path(args.artifact or MODEL_PATH)
     trust = Path(args.trust_pack) if args.trust_pack else (REPORTS_DIR / "trust_pack.json")
     report = build_resilience_report(
         artifact_path=artifact,
         trust_pack_path=trust if trust.is_file() else None,
         noise_std=args.noise_std,
         n_repeats=args.n_repeats,
+        epsilon_z=args.epsilon_z,
+        anomaly_contamination=args.anomaly_contamination,
+        abstain_keep_frac=args.abstain_keep_frac,
+        run_poisoning=not args.skip_poisoning,
+        run_xai=not args.skip_xai,
+        allow_unsafe_pickle=bool(args.allow_unsafe_pickle),
     )
     out = Path(args.out or (REPORTS_DIR / "resilience_report.json"))
     if not out.is_absolute():
         out = PROJECT_ROOT / out
     write_resilience_report(report, out)
+    if args.run_id:
+        write_resilience_report(report, REPORTS_DIR / "resilience" / f"{args.run_id}.json")
     print(f"Resilience report (research-only) → {out}")
     gap = (report.get("membership_probe") or {}).get("abs_gap")
     print(f"  membership abs_gap={gap}")
+    delta = (report.get("bounded_linf_stress") or {}).get("delta_roc_auc")
+    cov = ((report.get("input_integrity") or {}).get("abstention") or {}).get("coverage")
+    print(f"  bounded_linf delta_roc_auc={delta} abstain_coverage={cov}")
+    if report.get("evasion"):
+        print(f"  evasion curve points={len(report['evasion'].get('curve') or [])}")
+    return 0
+
+
+def _cmd_federated_sim(args: argparse.Namespace) -> int:
+    from scripts.federated_sim import run_federated_sim
+
+    out = run_federated_sim(
+        n_sites=args.n_sites,
+        n_samples=args.n_samples,
+        epsilon_dp=args.epsilon_dp,
+        seed=args.seed,
+        out_dir=Path(args.out) if args.out else (REPORTS_DIR / "federated_sim"),
+    )
+    print(f"Federated sim report → {out}")
     return 0
 
 
@@ -315,14 +371,54 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser(
         "resilience",
-        help="Research-only integrity stress test (noise / membership probe)",
+        help=(
+            "Research-only cyber-resilience audit "
+            "(noise, L∞ stress, anomaly/abstain, membership probe)"
+        ),
     )
     s.add_argument("--artifact", default=None)
     s.add_argument("--trust-pack", default=None)
     s.add_argument("--noise-std", type=float, default=0.1)
     s.add_argument("--n-repeats", type=int, default=3)
+    s.add_argument(
+        "--epsilon-z",
+        type=float,
+        default=0.5,
+        help="Bounded L∞ feature-shift budget in training z-score units",
+    )
+    s.add_argument("--anomaly-contamination", type=float, default=0.05)
+    s.add_argument(
+        "--abstain-keep-frac",
+        type=float,
+        default=0.8,
+        help="Keep lowest-anomaly fraction when refusing to score",
+    )
+    s.add_argument("--run-id", default=None, help="Also write reports/resilience/{run_id}.json")
+    s.add_argument("--skip-poisoning", action="store_true")
+    s.add_argument("--skip-xai", action="store_true")
+    s.add_argument(
+        "--allow-unsafe-pickle",
+        action="store_true",
+        help="Allow loading legacy .pkl artifacts (not recommended)",
+    )
     s.add_argument("--out", default=None)
     s.set_defaults(func=_cmd_resilience)
+
+    s = sub.add_parser(
+        "federated-sim",
+        help="Multi-site non-IID federated simulation sandbox (research-only)",
+    )
+    s.add_argument("--n-sites", type=int, default=3)
+    s.add_argument("--n-samples", type=int, default=600)
+    s.add_argument(
+        "--epsilon-dp",
+        type=float,
+        default=None,
+        help="Optional ε-DP noise budget on site metrics (research toy)",
+    )
+    s.add_argument("--seed", type=int, default=0)
+    s.add_argument("--out", default=None)
+    s.set_defaults(func=_cmd_federated_sim)
 
     args = p.parse_args(argv)
     if args.command == "train" and not args.data and not args.task:

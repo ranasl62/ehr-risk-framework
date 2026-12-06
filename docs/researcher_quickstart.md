@@ -42,7 +42,7 @@ Optional: `cp .env.example .env` · GPU/overrides: `docker-compose.override.exam
 | FastAPI + OpenAPI | http://127.0.0.1:8000/docs (`ehr-risk-api:local` or Docker Hub api image) |
 | Results ZIP | Results page, or `GET /v1/reports/download.zip` |
 
-`data/`, `reports/`, and `model.pkl` persist on the host (bind mount). For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. Contact [support@larucare.com](mailto:support@larucare.com).
+`data/`, `reports/`, and `model.skops` (v2 default; legacy `.pkl` opt-in) persist on the host (bind mount). For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. Contact [support@larucare.com](mailto:support@larucare.com).
 
 ### In the Angular UI
 
@@ -52,9 +52,11 @@ Optional: `cp .env.example .env` · GPU/overrides: `docker-compose.override.exam
 4. **Train** — task preset or manual → Start / Compare  
 5. **Analytics** — cohort charts + ROC/PR/calibration (after retrain); PNG / print  
 6. **Results** — metrics, trust, SHAP, drift/PSI, multi-site val, registry rollback, data-ops audit, ZIP  
-7. **Predict** — schema form, **cohort batch** / **events → score**; export session JSON  
-8. **Config** — workspace + UI preferences  
+7. **Predict** — schema form, **cohort batch** / **events → score**; decision + SHA-256 badges  
+8. **Cyber-Resilience** — evasion / poisoning / SHAP RBO suite (`POST /v1/jobs/resilience`)  
+9. **Config** — workspace + UI preferences  
 
+v2 guides: [`cyber_resilience.md`](cyber_resilience.md) · [`safe_serialization.md`](safe_serialization.md) · [`abstention_guardrails.md`](abstention_guardrails.md).  
 Full loop: [`RESEARCH_WORKFLOW.md`](RESEARCH_WORKFLOW.md) · real-use gaps: [`REAL_USE_GAPS.md`](REAL_USE_GAPS.md).
 
 CLI: `pip install -e .` then `ehr-ai start` / `ehr-ai train --task diabetes` — [`INSTALLATION.md`](../INSTALLATION.md).

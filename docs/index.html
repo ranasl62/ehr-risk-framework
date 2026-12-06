@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>EHR Risk Framework — Leakage-Safe Clinical Machine Learning Workbench</title>
-  <meta name="description" content="Open-source EHR risk prediction for research: leakage-aware splits, calibration (Brier/ECE), SHAP explainability, Docker workbench. Not a medical device." />
+  <title>EHR Risk Framework — Leakage-Safe, Cyber-Resilient Clinical ML Workbench</title>
+  <meta name="description" content="Open-source EHR / CVD risk prediction for research: leakage-aware splits, calibration (Brier/ECE), SHAP, skops integrity, cyber-resilience stress tests, Docker workbench. Not a medical device." />
   <meta name="theme-color" content="#2a6b5a" />
-  <meta property="og:title" content="EHR Risk Framework — Leakage-Safe EHR Risk Prediction" />
-  <meta property="og:description" content="An open-source framework for leakage-safe, calibrated, and explainable EHR risk prediction." />
+  <meta property="og:title" content="EHR Risk Framework — Leakage-Safe, Cyber-Resilient EHR Risk Prediction" />
+  <meta property="og:description" content="An open-source framework for leakage-safe, calibrated, explainable, and cyber-resilient EHR / CVD risk prediction (research)." />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ehr.larucare.com/" />
   <meta property="og:image" content="https://ehr.larucare.com/assets/og-card.png" />
@@ -34,15 +34,16 @@
           <span class="pill">Open source · MIT</span>
           <span class="pill">Leakage-aware</span>
           <span class="pill">Calibrated · SHAP</span>
+          <span class="pill">Cyber-resilient · v2</span>
           <span class="pill">Docker</span>
         </div>
         <h1>EHR Risk Framework</h1>
         <p class="tagline">
-          An open-source framework for leakage-safe, calibrated, and explainable EHR risk prediction.
+          An open-source framework for leakage-safe, calibrated, explainable, and cyber-resilient EHR / CVD risk prediction.
         </p>
         <p class="lede">
           Clinical machine learning workbench for students, labs, and health-informatics research:
-          temporal splits, leakage audits, Brier/ECE calibration, and SHAP — on longitudinal EHR-style data.
+          temporal splits, leakage audits, Brier/ECE calibration, SHAP, skops artifact integrity, and cyber-resilience stress tests — on longitudinal EHR-style data.
           Research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
         </p>
         <div class="hero-actions">
@@ -102,10 +103,10 @@
     </section>
 
     <div class="stat-row">
-      <div class="stat"><span class="k">Integrity</span><span class="v">Leakage audit</span></div>
+      <div class="stat"><span class="k">Integrity</span><span class="v">Leakage · skops</span></div>
       <div class="stat"><span class="k">Probabilities</span><span class="v">Brier · ECE</span></div>
-      <div class="stat"><span class="k">Explain</span><span class="v">SHAP UI + API</span></div>
-      <div class="stat"><span class="k">Run</span><span class="v">Docker · ZIP</span></div>
+      <div class="stat"><span class="k">Explain</span><span class="v">SHAP · abstain</span></div>
+      <div class="stat"><span class="k">Cyber</span><span class="v">Resilience suite</span></div>
     </div>
 
     <section class="section">
@@ -131,6 +132,11 @@
           <h3>Docker researcher loop</h3>
           <p><code>docker compose up</code> → Datasets → Train → Analytics → Predict. Named runs and a results ZIP.</p>
           <p><a href="/docker-for-beginners">Docker for beginners</a> · <a href="/quickstart">Quickstart</a> · <a href="/workbench">UI tour</a></p>
+        </article>
+        <article class="card">
+          <h3>Cyber-resilience (v2)</h3>
+          <p>skops + SHA-256 fail-closed predict, plausibility / poison guards, ACCEPT / DEFER abstention, ℓ∞ evasion and poisoning sweeps, SHAP RBO stability.</p>
+          <p><a href="/features#cyber">Features · cyber</a> · <a href="https://github.com/ranasl62/ehr-risk-framework/blob/main/docs/cyber_resilience.md">cyber_resilience.md</a> · <a href="/limits">Limits</a></p>
         </article>
       </div>
     </section>

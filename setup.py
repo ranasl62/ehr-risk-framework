@@ -15,7 +15,7 @@ _readme = (_ROOT / "README.md").read_text(encoding="utf-8")
 
 setup(
     name="ehr-chronic-disease-risk-prediction-system",
-    version="1.2.0",
+    version="2.0.0",
     description="Leakage-aware EHR clinical prediction research framework (OpenHealth working package)",
     long_description=_readme,
     long_description_content_type="text/markdown",

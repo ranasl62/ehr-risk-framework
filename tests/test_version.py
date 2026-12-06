@@ -4,4 +4,4 @@ from openhealth import __version__
 
 
 def test_openhealth_version_matches_release():
-    assert __version__ == "1.1.1"
+    assert __version__ == "2.0.0"

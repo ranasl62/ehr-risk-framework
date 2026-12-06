@@ -81,7 +81,7 @@ def test_research_workflow_end_to_end(client, wait_jobs_idle):
     assert trust["run_id"] == run_id
     assert trust["flags"]["has_model"]
     assert trust["flags"]["has_evaluation"]
-    assert (run_dir / "model.pkl").is_file()
+    assert (run_dir / "model.skops").is_file() or (run_dir / "model.pkl").is_file()
     assert (run_dir / "evaluation_report.json").is_file()
 
     run_detail = client.get(f"/v1/runs/{run_id}").json()

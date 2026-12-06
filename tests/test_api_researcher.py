@@ -65,7 +65,7 @@ def test_train_job_tiny_demo(client, wait_jobs_idle):
             break
         time.sleep(0.5)
     assert status == "succeeded", client.get(f"/v1/jobs/{job_id}").json()
-    assert Path(PROJECT_ROOT / "model.pkl").is_file()
+    assert (PROJECT_ROOT / "model.skops").is_file() or (PROJECT_ROOT / "model.pkl").is_file()
 
 
 def test_train_job_legacy_raw_demo_path_is_accepted(client, wait_jobs_idle):

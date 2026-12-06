@@ -10,6 +10,10 @@ docker-compose.override.yml
 .venv2/
 venv/
 *.pkl
+*.skops
+*.skops.meta.json
+.coverage
+coverage-api.json
 .ipynb_checkpoints/
 .DS_Store
 .pytest_cache/
@@ -24,6 +28,15 @@ reports/runs/
 reports/benchmark/
 reports/events.jsonl
 reports/clinical_audit.jsonl
+reports/resilience/
+reports/federated_sim/
+reports/batch_scores/
+reports/registry/
+reports/cli_resilience*.json
+reports/resilience_report.json
+reports/data_ops_audit.jsonl
+reports/drift_report.json
+reports/multi_site_validation_report.json
 
 # --- Agentic AI / local coding assistants (never publish) ---
 .vscode/

@@ -1,0 +1,40 @@
+# Major Adverse Cardiovascular Events (MACE) horizon task preset.
+# Research and education only — not a clinical guideline implementation.
+task:
+  id: cvd_mace_horizon
+  name: MACE Horizon Risk
+  description: >
+    Binary risk of major adverse cardiovascular events (composite research
+    label) within the configured horizon after index_time. Features must be
+    available at or before index. Research and education only.
+
+target:
+  column: label
+
+prediction:
+  horizon_days: 365
+  index_strategy: column
+  index_time_col: index_time
+  feature_inclusive: true
+
+features:
+  windows_days: [30, 90, 180, 365]
+  window_days: 365
+
+data:
+  format: longitudinal
+  suggested_path: data/raw/paper_synthetic_cohort.csv
+
+training:
+  model_kind: xgboost
+  calibrate: true
+  split_by_patient: true
+  temporal_split: false
+
+evaluation:
+  metrics: [roc_auc, pr_auc, brier, ece, precision, recall, f1]
+
+cyber_resilience:
+  enabled: true
+  epsilon_z_grid: [0.25, 0.5, 1.0]
+  poison_rates: [0.01, 0.05, 0.10]

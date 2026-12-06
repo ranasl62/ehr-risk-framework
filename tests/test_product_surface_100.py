@@ -76,22 +76,22 @@ def test_openhealth_predict_and_save(tmp_path, monkeypatch):
 
     art = _fake_artifact()
     p = tmp_path / "m.pkl"
-    save_model(art, p)
-    assert p.is_file()
+    written = save_model(art, p)
+    assert written.is_file()
     with pytest.raises(ValueError, match="missing required features"):
-        predict({"a": 1.0}, artifact_path=p)
+        predict({"a": 1.0}, artifact_path=written)
     with pytest.raises(ValueError, match="non-finite"):
-        predict({"a": float("nan"), "age": 1.0}, artifact_path=p)
-    out = predict({"a": 1.0, "age": 45.0}, artifact_path=p)
+        predict({"a": float("nan"), "age": 1.0}, artifact_path=written)
+    out = predict({"a": 1.0, "age": 45.0}, artifact_path=written)
     assert "risk_probability" in out
 
 
 def test_openhealth_explain(tmp_path, monkeypatch):
     from openhealth.api import explain
+    from openhealth.safe_serialize import dump_artifact
 
     art = _fake_artifact()
-    p = tmp_path / "m.pkl"
-    joblib.dump(art, p)
+    p = dump_artifact(art, tmp_path / "m.skops")
     plot = tmp_path / "shap.png"
 
     def _fake_explain(*_a, **_k):

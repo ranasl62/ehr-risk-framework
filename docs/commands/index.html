@@ -82,6 +82,20 @@ PYTHONPATH=. python -m training.train \
 make leak-audit
 make shap
 
+# Cyber-resilience suite (research-only; prefers model.skops)
+PYTHONPATH=. python -m openhealth.cli resilience \
+  --artifact model.skops --epsilon-z 0.5 --run-id demo \
+  --out reports/resilience_report.json
+# Legacy pickle only when required:
+#   ... --allow-unsafe-pickle --artifact model.pkl
+
+# Federated multi-site sandbox (synthetic; optional toy ε-DP)
+PYTHONPATH=. python -m openhealth.cli federated-sim --n-sites 3 --epsilon-dp 2.0
+
+# CVD task presets
+ehr-ai train --task tasks/cvd_readmission_30d.yaml
+# also: cvd_acute_mi.yaml · cvd_mace_horizon.yaml
+
 # Paper-style synthetic + quick experiments (local academic package)
 make -C research-paper paper-quick</code></pre>
     </section>
@@ -101,10 +115,16 @@ curl -sS -X POST http://127.0.0.1:8000/v1/predict \
 
     <section class="section">
       <h2>4. Tests</h2>
-<pre><code># Backend
-PYTHONPATH=. pytest tests/ -q --tb=short
+<pre><code># Backend unit / integration (exclude live e2e)
+PYTHONPATH=. pytest tests/ -m "not e2e" -q --tb=short
+
+# Live API e2e (API must be up on :8000)
+PYTHONPATH=. uvicorn api.main:app --host 127.0.0.1 --port 8000 &amp;
+EHR_API_BASE=http://127.0.0.1:8000 \
+  PYTHONPATH=. pytest tests/test_e2e_features.py -m e2e -q --tb=short -p no:cov -o addopts=
+
 # or via API container
-docker compose exec -T api python -m pytest tests/ -q --tb=short
+docker compose exec -T api python -m pytest tests/ -m "not e2e" -q --tb=short
 
 # UI contract + live smoke
 docker compose exec -T api python -m pytest tests/test_ui_api_contract.py tests/test_live_api_smoke.py -q

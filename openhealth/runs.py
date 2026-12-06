@@ -50,7 +50,10 @@ def _run_summary(d: Path) -> dict[str, Any]:
     return {
         "run_id": d.name,
         "path": str(d.relative_to(PROJECT_ROOT)),
-        "has_model": flags.get("has_model", (d / "model.pkl").is_file()),
+        "has_model": flags.get(
+            "has_model",
+            (d / "model.skops").is_file() or (d / "model.pkl").is_file(),
+        ),
         "has_evaluation": flags.get("has_evaluation", (d / "evaluation_report.json").is_file()),
         "has_manifest": flags.get("has_manifest", (d / "training_manifest.json").is_file()),
         "has_leakage": bool(flags.get("has_leakage")),
@@ -114,9 +117,11 @@ def promote_run(run_id: str, *, expected_sha256: str | None = None) -> dict[str,
     from utils.report_images import is_valid_report_png
 
     p = run_path(run_id)
-    model = p / "model.pkl"
+    model = p / "model.skops"
     if not model.is_file():
-        raise FileNotFoundError(f"No model.pkl in run {run_id}")
+        model = p / "model.pkl"
+    if not model.is_file():
+        raise FileNotFoundError(f"No model.skops/model.pkl in run {run_id}")
     # Prefer trust-pack hash when present (checksum gate).
     if expected_sha256 is None:
         tp = p / "trust_pack.json"
@@ -125,7 +130,12 @@ def promote_run(run_id: str, *, expected_sha256: str | None = None) -> dict[str,
                 pack = json.loads(tp.read_text(encoding="utf-8"))
                 artifacts = pack.get("artifacts") or pack.get("files") or {}
                 if isinstance(artifacts, dict):
-                    model_meta = artifacts.get("model.pkl") or artifacts.get("model")
+                    model_meta = (
+                        artifacts.get(model.name)
+                        or artifacts.get("model.skops")
+                        or artifacts.get("model.pkl")
+                        or artifacts.get("model")
+                    )
                     if isinstance(model_meta, dict) and model_meta.get("sha256"):
                         expected_sha256 = str(model_meta["sha256"])
                     elif isinstance(model_meta, str):
@@ -137,7 +147,13 @@ def promote_run(run_id: str, *, expected_sha256: str | None = None) -> dict[str,
         model_path=model,
         expected_sha256=expected_sha256,
     )
-    shutil.copy2(model, MODEL_PATH)
+    dest = Path(MODEL_PATH)
+    if model.suffix.lower() == ".skops" and dest.suffix.lower() == ".pkl":
+        dest = dest.with_suffix(".skops")
+    shutil.copy2(model, dest)
+    side = model.with_suffix(model.suffix + ".meta.json")
+    if side.is_file():
+        shutil.copy2(side, dest.with_suffix(dest.suffix + ".meta.json"))
     REPORTS_DIR.mkdir(parents=True, exist_ok=True)
     for name in ("evaluation_report.json", "feature_importance.json", "training_manifest.json"):
         src = p / name

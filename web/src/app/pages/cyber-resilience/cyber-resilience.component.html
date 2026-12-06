@@ -1,0 +1,89 @@
+<section class="cr-page" data-tour="cyber-resilience">
+  <header class="cr-header">
+    <h1>Cyber-Resilience</h1>
+    <p class="lede">
+      Research evaluation of tabular CVD model integrity under simulated evasion, poisoning,
+      and SHAP rank drift. Not hospital cybersecurity or a medical device.
+    </p>
+  </header>
+
+  <div class="cr-controls">
+    <label>
+      Run id
+      <input [(ngModel)]="runId" name="runId" placeholder="latest" />
+    </label>
+    <button type="button" class="btn" (click)="refresh()" [disabled]="loading()">Refresh</button>
+    <button type="button" class="btn primary" (click)="startAudit()" [disabled]="loading()">
+      Run resilience audit
+    </button>
+    <a routerLink="/predict" class="btn">Predict</a>
+  </div>
+
+  @if (error()) {
+    <p class="err" role="alert">{{ error() }}</p>
+  }
+
+  @if (report(); as rep) {
+    <p class="meta">
+      Suite v{{ versionOf(rep) }} · SHA-256 {{ hashPreview(rep) }}
+    </p>
+
+    <section class="cr-section">
+      <h2>ε-perturbation curve</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ε</th>
+            <th>ROC-AUC</th>
+            <th>Clinical flip-rate</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of evasionCurve; track row.epsilon) {
+            <tr>
+              <td>{{ row.epsilon }}</td>
+              <td>{{ row.roc_auc ?? '—' }}</td>
+              <td>{{ row.clinical_flip_rate | number: '1.3-3' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cr-section">
+      <h2>Poisoning sensitivity (label flip)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Rate</th>
+            <th>ROC-AUC</th>
+            <th>Δ ROC-AUC</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of poisonRows; track trackPoison($index, row)) {
+            <tr>
+              <td>{{ row['rate'] }}</td>
+              <td>{{ row['roc_auc'] ?? '—' }}</td>
+              <td>{{ row['delta_roc_auc'] ?? '—' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </section>
+
+    <section class="cr-section">
+      <h2>Top-k SHAP stability</h2>
+      @if (xai; as x) {
+        <ul>
+          <li>Spearman ρ: {{ xaiField(x, 'spearman_rho') }}</li>
+          <li>RBO: {{ xaiField(x, 'rbo') }}</li>
+          <li>Top-k clean: {{ xaiJson(x, 'top_k_clean') }}</li>
+          <li>Top-k perturbed: {{ xaiJson(x, 'top_k_perturbed') }}</li>
+        </ul>
+      } @else {
+        <p>No XAI stability block in this report.</p>
+      }
+    </section>
+  }
+</section>

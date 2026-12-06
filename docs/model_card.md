@@ -1,8 +1,8 @@
 # Model card — EHR chronic disease risk framework
 
 **Model name:** EHR Chronic Risk Open Framework (reference implementation)  
-**Version:** 1.0 (software track)  
-**Date:** 2026-07-19  
+**Version:** 2.0.0 (software track)  
+**Date:** 2026-03-06  
 **Owners:** [`AUTHORS.md`](../AUTHORS.md) — Md Rana Hossain  
 **Contact:** [support@larucare.com](mailto:support@larucare.com)  
 **License:** MIT ([`LICENSE`](../LICENSE))
@@ -11,8 +11,8 @@
 
 - **Type:** Binary risk classifier (logistic regression / random forest / XGBoost ± isotonic calibration).
 - **Input:** Patient-level multi-window EHR features (`w7d_` / `w30d_` / `w180d_` or single lookback) from longitudinal events truncated at `index_time`.
-- **Output:** Probability of incident chronic outcome within horizon \(H\).
-- **Artifacts:** `model.pkl`, `reports/evaluation_report.json`, `reports/training_manifest.json`.
+- **Output:** Probability of incident chronic / CVD-style outcome within horizon \(H\), plus research abstention decision.
+- **Artifacts:** `model.skops` (default; legacy `.pkl` opt-in), SHA-256 sidecar, `reports/evaluation_report.json`, `reports/training_manifest.json`, `reports/resilience_report.json`.
 
 ## 2. Intended use
 

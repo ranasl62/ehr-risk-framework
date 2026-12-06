@@ -2,7 +2,20 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## [2.0.0] — 2026-03-06
+
+### Trustworthy / explainable / cyber-resilient CVD modeling
+
+- **Safe serialization:** default `skops` artifacts + SHA-256 sidecars; legacy `.pkl` only with `--allow-unsafe-pickle` / `EHR_ALLOW_UNSAFE_PICKLE=1`; predict fail-closed on hash mismatch (HTTP 422)
+- **CVD task presets:** `tasks/cvd_readmission_30d.yaml`, `cvd_acute_mi.yaml`, `cvd_mace_horizon.yaml`
+- **Plausibility + poison guard:** `preprocessing/plausibility.py`, `preprocessing/poison_guard.py` on ingest / predict
+- **Abstention:** `inference/abstention.py` → `ACCEPT` / `DEFER_TO_CLINICIAN`
+- **Resilience suite:** evasion ℓ∞ sweeps, poisoning sensitivity, SHAP Spearman+RBO; CLI `ehr-ai resilience`; API `POST /v1/jobs/resilience`, `GET /v1/resilience/{run_id}`
+- **Federated sim:** `scripts/federated_sim.py` + `ehr-ai federated-sim` (optional ε-DP toy noise)
+- **Angular:** Cyber-Resilience page; Predict badges for decision + SHA-256
+- **Docs:** `docs/cyber_resilience.md`, `docs/safe_serialization.md`, `docs/abstention_guardrails.md`; threat model extended (existing definitions preserved)
+
+### Prior unreleased trust / security / fairness notes
 
 ### Trust / security / fairness
 

@@ -82,7 +82,7 @@
             <rect x="80" y="422" width="760" height="44" rx="8" fill="#f3f7f5" stroke="#d5e0db"/>
             <text x="460" y="450" text-anchor="middle" font-size="12" fill="#152822">
               <tspan font-weight="700">Artifacts:</tspan>
-              model.pkl · reports/ · config/workspace.yaml · data/raw (demo) · data/uploads (local)
+              model.skops · reports/ · config/workspace.yaml · data/raw (demo) · data/uploads (local)
             </text>
           </svg>
         </div>
@@ -90,7 +90,7 @@
           Researcher or developer reaches FastAPI via browser (:8080), CLI (<code>ehr-ai</code>), or OpenAPI (:8000).
           The API routes jobs, datasets, predict, and config into the ML core
           (feature engineering, training, models, explainability, fairness),
-          which reads and writes artifacts such as <code>model.pkl</code>, <code>reports/</code>,
+          which reads and writes artifacts such as <code>model.skops</code> (SHA-256 sidecar; legacy <code>.pkl</code> opt-in), <code>reports/</code>,
           <code>config/workspace.yaml</code>, <code>data/raw</code>, and <code>data/uploads</code>.
         </figcaption>
       </figure>
@@ -110,7 +110,7 @@
 
             <rect x="40" y="70" width="200" height="80" rx="8" fill="#e4f2ed" stroke="#2a6b5a"/>
             <text x="140" y="104" text-anchor="middle" font-size="14" font-weight="700" fill="#1e4f43">prepare</text>
-            <text x="140" y="126" text-anchor="middle" font-size="12" fill="#5a6b64">train model.pkl if missing</text>
+            <text x="140" y="126" text-anchor="middle" font-size="12" fill="#5a6b64">train model.skops if missing</text>
 
             <line x1="240" y1="110" x2="300" y2="110" stroke="#2a6b5a" stroke-width="2" marker-end="url(#dock-arr)"/>
 
@@ -132,7 +132,7 @@
           </svg>
         </div>
         <figcaption id="docker-topo-caption" class="diagram-caption">
-          Compose builds <code>prepare</code> (trains <code>model.pkl</code> if missing),
+          Compose builds <code>prepare</code> (trains <code>model.skops</code> if missing),
           <code>api</code> on :8000 (<code>ehr-risk-api:local</code>), and
           <code>web</code> on :8080 (<code>ehr-risk-web:local</code>); nginx proxies <code>/v1</code> to the API.
         </figcaption>

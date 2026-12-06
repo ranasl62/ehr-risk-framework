@@ -30,8 +30,11 @@ Same artifacts as the manual pages below; prefer the wizard for a first full pas
 | 8. Analysis pack | **Analytics** KPIs + download | `GET /v1/reports/analysis-pack?path=` |
 | 9. Methods + ZIP | **Results** / wizard download | `GET /v1/reports/methods.md` · `download.zip` |
 | 10. Paper figures | **Analytics** → ROC/PR/calibration + PNG / Print | Curves in `evaluation_report.json`; `GET /v1/reports/curves` |
-| 11. Predict session | **Predict** → Export session JSON / cohort batch / from-events | `POST /v1/predict`, `/batch`, `/from-events` |
-| 12. Registry / audit | **Results** Registry + Data-ops audit | `GET /v1/registry` · `GET /v1/audit/data-ops` |
+| 11. Predict session | **Predict** → Export session JSON / cohort batch / from-events; note `ACCEPT` / `DEFER_TO_CLINICIAN` | `POST /v1/predict`, `/batch`, `/from-events` |
+| 12. Cyber-resilience (optional) | **Cyber-Resilience** tab / CLI | `POST /v1/jobs/resilience` · `GET /v1/resilience/{run_id}` · `ehr-ai resilience` |
+| 13. Registry / audit | **Results** Registry + Data-ops audit | `GET /v1/registry` · `GET /v1/audit/data-ops` |
+
+**Artifacts (v2).** Training writes `model.skops` by default (SHA-256 sidecar). Legacy `model.pkl` loads require `--allow-unsafe-pickle` / `EHR_ALLOW_UNSAFE_PICKLE=1`. See [`cyber_resilience.md`](cyber_resilience.md) and [`safe_serialization.md`](safe_serialization.md).
 
 **Curves & CIs.** After a **retrain**, hold-out ROC / PR / calibration points are stored under `evaluation_report.json` → `curves`, plotted on Analytics (Chart.js), and served by `GET /v1/reports/curves`. When the hold-out supports it, percentile bootstrap CIs for ROC/PR-AUC appear as `bootstrap_cis` / a quality note. Tiny or single-class hold-outs correctly report AUC as n/a.
 

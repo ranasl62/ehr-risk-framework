@@ -143,8 +143,12 @@ def test_external_validate_model(client, wait_jobs_idle):
     run_id = _ensure_trained_run(client, wait_jobs_idle)
     from training.external_validate import external_validate
 
+    run_dir = ensure_run(run_id)
+    art = run_dir / "model.skops"
+    if not art.is_file():
+        art = run_dir / "model.pkl"
     report = external_validate(
-        artifact_path=ensure_run(run_id) / "model.pkl",
+        artifact_path=art,
         data_path=PROJECT_ROOT / "data/demo/ehr_data.csv",
         data_format="longitudinal",
     )

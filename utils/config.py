@@ -34,7 +34,12 @@ def env_public_dataset() -> str:
 def resolve_model_path() -> Path:
     raw = os.environ.get("MODEL_PATH", "").strip()
     if not raw:
-        return PROJECT_ROOT / "model.pkl"
+        # v2 default: skops; resolve_artifact_path still prefers .skops when both exist
+        skops = PROJECT_ROOT / "model.skops"
+        pkl = PROJECT_ROOT / "model.pkl"
+        if skops.is_file() or not pkl.is_file():
+            return skops
+        return pkl
     p = Path(raw)
     return p if p.is_absolute() else (PROJECT_ROOT / p)
 
