@@ -102,7 +102,16 @@ def test_run_resilience_job_with_run_id(ensure_model, tmp_path: Path, monkeypatc
 
     run_id = "resil_unit_run"
     rd = ensure_run(run_id)
-    shutil.copy2(MODEL_PATH, rd / "model.pkl")
+    src = Path(MODEL_PATH)
+    if not src.is_file():
+        from openhealth.safe_serialize import resolve_artifact_path
+
+        src = resolve_artifact_path(MODEL_PATH)
+    dest_name = "model.skops" if src.suffix.lower() == ".skops" else "model.pkl"
+    shutil.copy2(src, rd / dest_name)
+    side = src.with_suffix(src.suffix + ".meta.json")
+    if side.is_file():
+        shutil.copy2(side, rd / f"{dest_name}.meta.json")
     (rd / "trust_pack.json").write_text(json.dumps({"artifacts": {}}), encoding="utf-8")
 
     fake = {"research_only": True, "membership_probe": {"abs_gap": 0.0}}
@@ -123,7 +132,7 @@ def test_run_resilience_job_with_run_id(ensure_model, tmp_path: Path, monkeypatc
                 with patch("openhealth.trust_pack.mirror_to_shared") as mirror:
                     rec = JobRecord(id="t2", kind="resilience_audit")
                     run_resilience_job(rec, {"run_id": run_id, "n_repeats": 1})
-    assert build.call_args.kwargs["artifact_path"] == rd / "model.pkl"
+    assert build.call_args.kwargs["artifact_path"] == rd / dest_name
     assert build.call_args.kwargs["trust_pack_path"] == rd / "trust_pack.json"
     assert wtp.called
     assert mirror.call_count >= 2

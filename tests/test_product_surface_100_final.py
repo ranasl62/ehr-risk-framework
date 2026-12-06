@@ -281,7 +281,7 @@ def test_jobs_cancel_before_start_and_failure_emit(tmp_path, monkeypatch, tiny_c
     )
     monkeypatch.setattr("api.jobs.MODEL_PATH", missing_fair)
     monkeypatch.setattr("utils.config.MODEL_PATH", missing_fair)
-    with pytest.raises(FileNotFoundError, match="model.pkl missing"):
+    with pytest.raises(FileNotFoundError, match="model artifact missing"):
         jobs_mod.run_fairness_job(jobs_mod.JobRecord(id="f0", kind="fairness"), {})
     monkeypatch.setattr("api.jobs.MODEL_PATH", p)
     monkeypatch.setattr("utils.config.MODEL_PATH", p)
@@ -363,7 +363,7 @@ def test_jobs_remaining_unit_paths(tmp_path, monkeypatch, tiny_csv):
     missing = tmp_path / "nope.pkl"
     monkeypatch.setattr("api.jobs.MODEL_PATH", missing)
     monkeypatch.setattr("utils.config.MODEL_PATH", missing)
-    with pytest.raises(FileNotFoundError, match="model.pkl missing"):
+    with pytest.raises(FileNotFoundError, match="model artifact missing"):
         jobs_mod.run_fairness_job(jobs_mod.JobRecord(id="ff", kind="fairness"), {})
 
     art = _fake_artifact(feature_columns=["z_score"])
@@ -795,22 +795,24 @@ def test_openhealth_evaluate_model_only(tmp_path, monkeypatch):
 
 def test_openhealth_compare_promote_relative(tmp_path, monkeypatch, tiny_csv):
     from openhealth.compare import compare_models
+    from openhealth.safe_serialize import dump_artifact
 
     out_dir = REPORTS_DIR / "compare_unit_cov"
     out_dir.mkdir(parents=True, exist_ok=True)
     active = tmp_path / "active.pkl"
 
     def fake_train(**kw):
-        mp = kw.get("model_path")
-        if mp:
-            joblib.dump(_fake_artifact(), mp)
+        mp = Path(kw.get("model_path"))
+        art = _fake_artifact()
+        written = dump_artifact(art, mp)
+        art["_artifact_path"] = str(written)
         X_test = pd.DataFrame({"a": [0, 1]})
         y_test = pd.Series([0, 1])
-        return None, X_test, y_test, {"model": DummyClassifier().fit([[0]], [0])}
+        return None, X_test, y_test, art
 
-    monkeypatch.setattr("training.train.run_training", fake_train)
+    monkeypatch.setattr("openhealth.compare.run_training", fake_train)
     monkeypatch.setattr(
-        "training.reporting.build_evaluation_report",
+        "openhealth.compare.build_evaluation_report",
         lambda *a, **k: {"metrics": {"roc_auc": 0.9}},
     )
     monkeypatch.setattr("openhealth.compare.MODEL_PATH", active)
@@ -823,7 +825,7 @@ def test_openhealth_compare_promote_relative(tmp_path, monkeypatch, tiny_csv):
         promote_best=True,
     )
     assert summary["selected_model"] == "logreg"
-    assert active.is_file()
+    assert active.with_suffix(".skops").is_file() or active.is_file()
 
 
 def test_health_task_and_index_time(tmp_path):

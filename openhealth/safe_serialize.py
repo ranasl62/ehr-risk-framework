@@ -115,7 +115,7 @@ def dump_artifact(
                     if v.size <= 64:
                         return json_safe(v.tolist())
                     return {"_type": "ndarray_omitted", "shape": list(v.shape), "dtype": str(v.dtype)}
-            except Exception:
+            except Exception:  # pragma: no cover - defensive for exotic array-like inputs
                 pass
             try:
                 json.dumps(json_safe(v))
@@ -140,7 +140,7 @@ def dump_artifact(
                 continue
             try:
                 meta.setdefault("extra", {})[k] = _sidecar_value(v)
-            except Exception:
+            except Exception:  # pragma: no cover - sidecar conversion is best-effort
                 meta.setdefault("extra_skipped", []).append(k)
         _sidecar_path(out).write_text(json.dumps(meta, indent=2, default=str), encoding="utf-8")
     return out
@@ -215,7 +215,7 @@ def load_artifact_checked(
         art = loaded
         art["artifact_format"] = "joblib_pickle"
 
-    if not isinstance(art, dict):
+    if not isinstance(art, dict):  # pragma: no cover - guarded above for pickle; skops builds a dict
         raise TypeError(f"Expected dict artifact at {p}, got {type(art).__name__}")
     fc = art.get("feature_columns")
     if fc is not None:

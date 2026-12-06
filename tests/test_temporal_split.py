@@ -21,18 +21,19 @@ def test_temporal_split_disjoint_and_orders_late_to_test():
 
 
 def test_temporal_repro_matches_train_logic():
-    from pathlib import Path
-
-    import joblib
     import pytest
 
+    from openhealth.safe_serialize import load_artifact_checked, resolve_artifact_path
     from training.reproduce_split import reproducible_train_test_indices, load_xy_groups_from_artifact
     from utils.config import MODEL_PATH
 
-    p = Path(MODEL_PATH)
+    p = resolve_artifact_path(MODEL_PATH)
     if not p.exists():
-        pytest.skip("no model.pkl")
-    art = joblib.load(p)
+        pytest.skip("no model artifact")
+    art = load_artifact_checked(
+        p,
+        allow_unsafe_pickle=p.suffix.lower() == ".pkl",
+    )
     fe = art.get("feature_engineering") or {}
     if fe.get("split_method") != "temporal_patient":
         pytest.skip("artifact not temporal-split")

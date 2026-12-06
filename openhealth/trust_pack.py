@@ -100,7 +100,7 @@ def build_trust_pack(run_id: str, run_dir: Path) -> dict[str, Any]:
     has_leakage = "leakage_audit.json" in artifacts
     has_shap = "shap_summary.png" in artifacts  # only if _file_meta accepted a valid PNG
     has_cal = "calibration_holdout.png" in artifacts
-    has_model = "model.pkl" in artifacts
+    has_model = "model.skops" in artifacts or "model.pkl" in artifacts
     leakage_ok = _leakage_passed(leakage if isinstance(leakage, dict) else None)
 
     # Complete enough for a methods pack: model + eval + leakage (SHAP optional but tracked).
@@ -150,7 +150,7 @@ def trust_flags_from_dir(run_dir: Path) -> dict[str, Any]:
         return dict(pack["flags"])
     # Fallback without pack file
     return {
-        "has_model": (run_dir / "model.pkl").is_file(),
+        "has_model": (run_dir / "model.skops").is_file() or (run_dir / "model.pkl").is_file(),
         "has_evaluation": (run_dir / "evaluation_report.json").is_file(),
         "has_manifest": (run_dir / "training_manifest.json").is_file(),
         "has_calibration": is_valid_report_png(run_dir / "calibration_holdout.png"),

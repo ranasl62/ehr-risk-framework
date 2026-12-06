@@ -5,7 +5,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-import joblib
 import numpy as np
 import pandas as pd
 
@@ -51,20 +50,26 @@ def train(
 
 def evaluate(artifact_path: str | Path | None = None) -> dict[str, Any]:
     """Return metrics from evaluation_report.json or rebuild from artifact."""
+    from openhealth.safe_serialize import resolve_artifact_path
     from utils.eval_report import load_evaluation_report_safe
 
     ev = load_evaluation_report_safe()
     if ev:
         return ev
-    path = Path(artifact_path or MODEL_PATH)
+    path = resolve_artifact_path(artifact_path or MODEL_PATH)
     if not path.is_file():
         raise FileNotFoundError("No evaluation report and no model artifact")
     return {"artifact": str(path), "metrics": None}
 
 
 def predict(features: dict[str, float], artifact_path: str | Path | None = None) -> dict[str, Any]:
-    path = Path(artifact_path or MODEL_PATH)
-    art = joblib.load(path)
+    from openhealth.safe_serialize import load_artifact_checked, resolve_artifact_path
+
+    path = resolve_artifact_path(artifact_path or MODEL_PATH)
+    art = load_artifact_checked(
+        path,
+        allow_unsafe_pickle=path.suffix.lower() == ".pkl",
+    )
     cols = art["feature_columns"]
     missing = [c for c in cols if c not in features]
     if missing:
@@ -73,7 +78,11 @@ def predict(features: dict[str, float], artifact_path: str | Path | None = None)
             + ", ".join(missing[:12])
             + ("…" if len(missing) > 12 else "")
         )
-    bad = [c for c in cols if not isinstance(features[c], (int, float)) or not np.isfinite(float(features[c]))]
+    bad = [
+        c
+        for c in cols
+        if not isinstance(features[c], (int, float)) or not np.isfinite(float(features[c]))
+    ]
     if bad:
         raise ValueError("non-finite feature values: " + ", ".join(bad[:8]))
     row = pd.DataFrame([{c: float(features[c]) for c in cols}])[cols]
@@ -84,11 +93,15 @@ def predict(features: dict[str, float], artifact_path: str | Path | None = None)
 
 def explain(artifact_path: str | Path | None = None, out: str | Path | None = None) -> Path:
     from explainability.shap_explainer import explain_model
+    from openhealth.safe_serialize import load_artifact_checked, resolve_artifact_path
     from training.reproduce_split import split_train_test_from_artifact
     from utils.report_images import require_valid_report_png
 
-    path = Path(artifact_path or MODEL_PATH)
-    art = joblib.load(path)
+    path = resolve_artifact_path(artifact_path or MODEL_PATH)
+    art = load_artifact_checked(
+        path,
+        allow_unsafe_pickle=path.suffix.lower() == ".pkl",
+    )
     plot = Path(out or (REPORTS_DIR / "shap_summary.png"))
     if not plot.is_absolute():
         plot = PROJECT_ROOT / plot
@@ -105,7 +118,7 @@ def explain(artifact_path: str | Path | None = None, out: str | Path | None = No
 
 
 def save_model(artifact: dict[str, Any], path: str | Path | None = None) -> Path:
+    from openhealth.safe_serialize import dump_artifact
+
     out = Path(path or MODEL_PATH)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    joblib.dump(artifact, out)
-    return out
+    return dump_artifact(artifact, out)

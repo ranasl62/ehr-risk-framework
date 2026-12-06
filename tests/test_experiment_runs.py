@@ -14,7 +14,8 @@ def test_run_dir_and_list():
     p = ensure_run(rid)
     write_run_meta(rid, {"kind": "test"})
     assert p.is_dir()
-    runs = list_runs(limit=5)
+    # Many local research runs can exist; search beyond the default page size.
+    runs = list_runs(limit=10_000)
     assert any(r["run_id"] == rid for r in runs)
 
 

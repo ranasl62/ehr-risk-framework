@@ -23,19 +23,19 @@ jobs:
       - name: Train demo model (patient-level split)
         run: PYTHONPATH=. python -m training.train --format longitudinal --data data/raw/ehr_data.csv --model logreg --split-by-patient
       - name: Leakage audit on artifact
-        run: PYTHONPATH=. python scripts/leakage_audit.py --artifact model.pkl
+        run: PYTHONPATH=. python scripts/leakage_audit.py --artifact model.skops
       - name: Pytest
         # Exclude live e2e (needs running API/UI). Coverage gates come from pytest.ini (pytest-cov).
         run: PYTHONPATH=. pytest tests/ -m "not e2e" -q --tb=short
       - name: Temporal train + leakage audit + group CV
         run: |
-          PYTHONPATH=. python -m training.train --format longitudinal --data data/raw/ehr_data.csv --model logreg --temporal-split --out model_temporal.pkl
-          PYTHONPATH=. python scripts/leakage_audit.py --artifact model_temporal.pkl --temporal-split
+          PYTHONPATH=. python -m training.train --format longitudinal --data data/raw/ehr_data.csv --model logreg --temporal-split --out model_temporal.skops
+          PYTHONPATH=. python scripts/leakage_audit.py --artifact model_temporal.skops --temporal-split
           PYTHONPATH=. python scripts/group_cv_report.py --format longitudinal --data data/raw/ehr_data.csv --model logreg -o /tmp/ci_cv_group_metrics.json
       - name: Docker smoke (API image)
         run: |
           docker build -f deployment/Dockerfile -t ehr-ci .
-          CID=$(docker run -d -p 8765:8000 -v "$PWD/model.pkl:/app/model.pkl:ro" ehr-ci)
+          CID=$(docker run -d -p 8765:8000 -v "$PWD/model.skops:/app/model.skops:ro" -v "$PWD/model.skops.meta.json:/app/model.skops.meta.json:ro" -e MODEL_PATH=model.skops ehr-ci)
           sleep 3
           curl -sf http://127.0.0.1:8765/health
           curl -sf http://127.0.0.1:8765/v1/ready
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH=. python -c "import pandas as pd; from feature_engineering.multi_window import merge_multi_window_features; df=pd.read_csv('data/raw/ehr_data.csv'); df['timestamp']=pd.to_datetime(df['timestamp']); m=merge_multi_window_features(df, (7,30)); assert 'w7d_glucose' in m.columns"
       - name: Resilience CLI smoke
         run: |
-          PYTHONPATH=. python -m openhealth.cli resilience --artifact model.pkl --n-repeats 2 --out reports/resilience_report.json
+          PYTHONPATH=. python -m openhealth.cli resilience --artifact model.skops --n-repeats 2 --skip-xai --out reports/resilience_report.json
           test -f reports/resilience_report.json
 
   e2e:

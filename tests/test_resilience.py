@@ -265,3 +265,108 @@ def test_resilience_package_exports():
     assert hasattr(r, "bounded_linf_stress_test")
     assert hasattr(r, "evaluate_input_guards")
     assert hasattr(r, "AnomalyScreener")
+
+
+def test_safe_serialize_sidecar_edges_and_resolve(tmp_path: Path):
+    import pandas as pd
+
+    from openhealth.safe_serialize import dump_artifact, load_artifact_checked, resolve_artifact_path
+
+    clf, _, _ = _toy_model()
+    big = np.arange(100, dtype=float)
+    art = {
+        "model": clf,
+        "feature_columns": ["a", "b", "c", "d"],
+        "shap_background": pd.DataFrame({"a": [1.0, 2.0]}),
+        "extra_series": pd.Series([1, 2, 3], name="s"),
+        "extra_small": np.arange(4),
+        "extra_big": big,
+        "weird": object(),
+    }
+    path = dump_artifact(art, tmp_path / "noext")
+    assert path.suffix == ".skops" or str(path).endswith(".skops")
+    loaded = load_artifact_checked(path)
+    assert "feature_columns" in loaded
+
+    # Prefer sibling .skops when .pkl path is requested but only skops exists.
+    pkl_alias = path.with_suffix(".pkl")
+    again = load_artifact_checked(pkl_alias)
+    assert again["_artifact_path"]
+
+    with pytest.raises(FileNotFoundError):
+        load_artifact_checked(tmp_path / "missing.pkl")
+    with pytest.raises(TypeError, match="dict artifact"):
+        dump_artifact({"feature_columns": ["a"]}, tmp_path / "bad.skops")
+    bare = dump_artifact(
+        {"model": clf, "feature_columns": ["a", "b", "c", "d"]},
+        tmp_path / "bare.skops",
+        write_sidecar=False,
+    )
+    with pytest.raises(ValueError, match="No expected SHA-256"):
+        load_artifact_checked(bare, require_hash=True)
+
+    resolved = resolve_artifact_path(tmp_path / "nope.pkl")
+    assert resolved.suffix in {".pkl", ".skops"}
+
+
+def test_artifact_trust_explicit_key(tmp_path: Path):
+    clf, _, _ = _toy_model()
+    art_path = dump_artifact(
+        {"model": clf, "feature_columns": ["a", "b", "c", "d"]},
+        tmp_path / "model.skops",
+    )
+    side = read_sidecar(art_path)
+    pack = {
+        "artifacts": {
+            "custom_key": {"sha256": side["sha256"], "bytes": side["bytes"], "present": True}
+        }
+    }
+    tp = tmp_path / "trust_pack.json"
+    tp.write_text(json.dumps(pack), encoding="utf-8")
+    ok = verify_artifact_against_trust_pack(art_path, tp, artifact_key="custom_key")
+    assert ok["ok"] is True
+
+
+def test_build_resilience_report_pickle_fallback_and_custom_guards(tmp_path: Path):
+    clf, X, y = _toy_model()
+    cols = [f"f{i}" for i in range(X.shape[1])]
+    X_df = pd.DataFrame(X, columns=cols)
+    y_s = pd.Series(y)
+    path = dump_artifact(
+        {"model": clf, "feature_columns": cols, "model_kind": "logreg"},
+        tmp_path / "model.skops",
+    )
+
+    def _split(a):
+        n = len(X_df)
+        mid = n // 2
+        return X_df.iloc[:mid], X_df.iloc[mid:], y_s.iloc[:mid], y_s.iloc[mid:], np.arange(mid), np.arange(mid, n)
+
+    real_load = load_artifact_checked
+    calls = {"n": 0}
+
+    def _load_once(*a, **k):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            raise ValueError("force fallback")
+        return real_load(*a, **k)
+
+    with patch("training.reproduce_split.split_train_test_from_artifact", _split):
+        with patch("openhealth.resilience.report.load_artifact_checked", side_effect=_load_once):
+            report = build_resilience_report(
+                artifact_path=path,
+                trust_pack_path=None,
+                n_repeats=1,
+                run_poisoning=False,
+                run_xai=False,
+                anomaly_contamination=0.1,
+                abstain_keep_frac=0.7,
+            )
+    assert calls["n"] >= 2
+    assert report["input_integrity"]["abstention"]["coverage"] == pytest.approx(0.7, abs=0.2)
+
+
+def test_input_guard_single_class_auc():
+    from openhealth.resilience.input_guard import _safe_auc
+
+    assert _safe_auc(np.array([1, 1, 1]), np.array([0.1, 0.2, 0.3])) is None
