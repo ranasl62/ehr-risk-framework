@@ -15,8 +15,7 @@ See [`docs/threat_model.md`](docs/threat_model.md).
 | Asset | Risk if misused |
 |-------|-----------------|
 | Public demo API without `API_KEY` | Open prediction / job endpoints |
-| Legacy `joblib` / pickle model files | Arbitrary code execution if loading **untrusted** `.pkl` (refused unless `--allow-unsafe-pickle`) |
-| skops artifacts | Safer default; still review `trusted_types` before load |
+| `joblib` / pickle model files | Arbitrary code execution if loading **untrusted** `.pkl` |
 | CSV uploads | Path abuse if not confined under project data dirs |
 | SQL import | Must stay read-only / SELECT allowlist (local research) |
 
@@ -45,13 +44,6 @@ MAX_UPLOAD_BYTES=536870912
 
 Email **support@larucare.com** with steps to reproduce. Do not open a public issue for exploitable defects until a fix is available.
 
-## Research-only cyber-resilience tools
+## Research-only resilience tools
 
-Optional evaluation helpers live under `openhealth.resilience`:
-
-- Artifact hash checks against trust packs
-- Tabular noise / feature-drop stress and bounded L∞ (z-score) feature shifts
-- Isolation-forest input anomaly screening and abstain / refuse-to-score coverage
-- Educational membership-inference score-gap probes
-
-Use **synthetic or demo** data only. They are **not** penetration testing, IDS, SaMD, or hospital cybersecurity, and must not be run on real patient data. See [`docs/threat_model.md`](docs/threat_model.md) (v2 cyber-resilience extension).
+Optional evaluation helpers live under `openhealth.resilience` (artifact hash checks, tabular stress tests, educational membership-inference probes on **synthetic** data). They are **not** penetration testing and must not be run on real patient data.

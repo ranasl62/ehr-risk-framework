@@ -297,10 +297,7 @@ def _resolve_under_project(path_str: str) -> Path:
 
 @router.get("/workspace/status")
 def workspace_status(_: bool = AuthDep):
-    from openhealth.safe_serialize import resolve_artifact_path
-
-    _model = resolve_artifact_path(MODEL_PATH)
-    model_present = _model.is_file() and _model.stat().st_size > 0
+    model_present = Path(MODEL_PATH).is_file() and Path(MODEL_PATH).stat().st_size > 0
     ev = load_evaluation_report_safe()
     leakage = REPORTS_DIR / "leakage_audit.json"
     shap = REPORTS_DIR / "shap_summary.png"
@@ -318,7 +315,7 @@ def workspace_status(_: bool = AuthDep):
         {
             "api_ok": True,
             "model_ready": model_present,
-            "model_path": str(_model if model_present else MODEL_PATH),
+            "model_path": str(MODEL_PATH),
             "evaluation_present": bool(ev),
             "metrics": (ev or {}).get("metrics"),
             "leakage_audit_present": leakage.is_file(),
