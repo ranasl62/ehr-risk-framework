@@ -13,6 +13,8 @@ Leakage-aware **clinical machine learning** workbench for research and education
 Default demos cover chronic-disease-style and CVD task presets (`tasks/cvd_*.yaml`); any binary outcome with an index time and horizon can use the same pipeline.  
 Package `openhealth` · CLI `ehr-ai` · version **2.0.0**.
 
+> **Later development branch.** This is **2.0.0** work. JOSS review uses default branch [`main`](https://github.com/ranasl62/ehr-risk-framework) and tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0). Reviewer notes on `main`: [`JOSS.md`](https://github.com/ranasl62/ehr-risk-framework/blob/main/JOSS.md).
+
 > **For research and education only.** Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
 
 **Website:** [https://ehr.larucare.com/](https://ehr.larucare.com/) · **Live demo:** [https://ehr-risk-framework.larucare.com/](https://ehr-risk-framework.larucare.com/) · **Maintainer:** Md Rana Hossain · **Contact:** [support@larucare.com](mailto:support@larucare.com) · [LinkedIn](https://www.linkedin.com/in/mdranahossain/)
@@ -263,3 +265,5 @@ JOSS short paper (draft): [`joss/paper.md`](joss/paper.md) · venue: [`paper/PUB
 ## License & disclaimer
 
 [MIT](LICENSE). For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. You are responsible for PHI, IRB/DUA, and PhysioNet rules when using real data.
+
+**AI assistance:** Cursor was used in this project for drafting, editing, and routine code or documentation maintenance. The maintainer reviewed those outputs and remains responsible for the software, documentation, and claims.
