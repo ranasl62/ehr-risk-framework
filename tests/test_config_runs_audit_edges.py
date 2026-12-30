@@ -63,7 +63,9 @@ def test_task_upsert_writes_yaml(client):
     assert r.status_code == 200
     from utils.config import PROJECT_ROOT
 
-    assert (PROJECT_ROOT / "tasks" / "unit_task_tmp.yaml").is_file()
+    written = PROJECT_ROOT / "tasks" / "unit_task_tmp.yaml"
+    assert written.is_file()
+    written.unlink()
 
 
 def test_events_limit_and_clear():

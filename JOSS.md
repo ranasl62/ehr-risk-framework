@@ -17,10 +17,8 @@ Later development continues on branch [`v2.0.0`](https://github.com/ranasl62/ehr
 git clone https://github.com/ranasl62/ehr-risk-framework.git
 cd ehr-risk-framework
 # default branch is the JOSS 1.2.0 review line
-# optional immutable snapshot:
-# git checkout v1.2.0
 ```
 
-`main` is kept on the 1.2.0 JOSS line so a default clone matches the submitted paper. Tag `v1.2.0` is the original submitted release.
+`main` is kept on the 1.2.0 JOSS line so a default clone matches the submitted paper. Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original 4 December 2026 filing snapshot.
 
 Install and test instructions: [`INSTALLATION.md`](INSTALLATION.md) and [`joss/README.md`](joss/README.md).

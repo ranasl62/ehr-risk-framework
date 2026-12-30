@@ -116,7 +116,7 @@ def _cmd_compare(args: argparse.Namespace) -> int:
     from openhealth.compare import compare_models
     from openhealth.task_spec import load_task
 
-    kwargs: dict = {"data_path": args.data, "calibrate": args.calibrate}
+    kwargs: dict = {"data_path": args.data or "data/raw/ehr_data.csv", "calibrate": args.calibrate}
     if args.task:
         spec = load_task(args.task)
         params = spec.to_train_params(args.data)
@@ -284,7 +284,7 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("compare", help="Train classical models and rank by ROC-AUC")
     s.add_argument("--task", default=None)
-    s.add_argument("--data", default="data/raw/ehr_data.csv")
+    s.add_argument("--data", default=None, help="CSV path (overrides task suggested_path)")
     s.add_argument("--calibrate", action="store_true")
     s.set_defaults(func=_cmd_compare)
 

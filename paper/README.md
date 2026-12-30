@@ -4,7 +4,7 @@ Two manuscripts, different lengths and venues:
 
 | Artifact | Length | References | Role |
 |----------|--------|------------|------|
-| [`../joss/paper.md`](../joss/paper.md) + [`../joss/paper.pdf`](../joss/paper.pdf) | Short JOSS software note | 12 in-text cites | **Submitted** 4 Dec 2026; review `main` / `v1.2.0` |
+| [`../joss/paper.md`](../joss/paper.md) + [`../joss/paper.pdf`](../joss/paper.pdf) | Short JOSS software note | 12 in-text cites | **Submitted** 4 Dec 2026; review `main` |
 | [`full-manuscript.pdf`](full-manuscript.pdf) | **≥20 pages** (currently ~30) | **≥30** bib entries (currently 45) | Longer tools/methods article for later SoftwareX / BMC / JAMIA Open |
 
 Source for the long PDF (local/gitignored package): `research-paper/manuscript.md` + `research-paper/references.bib`. Rebuild:

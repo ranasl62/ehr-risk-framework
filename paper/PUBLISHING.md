@@ -29,8 +29,9 @@ Zenodo minted two identifiers for the same deposit family:
 
 | DOI | Role | Use |
 |-----|------|-----|
-| **10.5281/zenodo.21499392** | **Version DOI** (latest record; NIW exhibit F-01) | **Cite this** in JOSS / arXiv |
+| **10.5281/zenodo.21817238** | **Version DOI** (latest archived record) | **Cite this** in JOSS / arXiv |
 | 10.5281/zenodo.21448693 | **Concept DOI** (parent of all versions; used in `CITATION.cff`) | Note as parent; do not treat as a second software |
+| 10.5281/zenodo.21499392 | Earlier version record | Historical deposit; not the latest archive |
 
 JOSS will later ask for a tagged release archive at acceptance; that may mint a newer version DOI under the same concept DOI.
 
@@ -47,7 +48,7 @@ JOSS will later ask for a tagged release archive at acceptance; that may mint a 
 | Scope honesty (no SaMD / no credentialed AUCs / no invented users) | **Done** |
 | Six-month public history (first commits 2026-03-29) | **Met** (as of Dec 2026) |
 | arXiv upload of the short PDF | **Human next** (optional parallel) |
-| JOSS portal submit | **Submitted** 4 Dec 2026 — [paper record](https://joss.theoj.org/papers/f53424451fd0959f2c5a5fde4fd6a996); review `main` / `v1.2.0` |
+| JOSS portal submit | **Submitted** 4 Dec 2026 — [paper record](https://joss.theoj.org/papers/f53424451fd0959f2c5a5fde4fd6a996); review `main` |
 | Long BMC draft submit | **Do not** — deferred |
 
 See also [`joss/README.md`](../joss/README.md) and [`joss/SUBMISSION.md`](../joss/SUBMISSION.md).

@@ -9,6 +9,9 @@ All notable changes to this project are documented in this file.
 - Restored `main` to the submitted 1.2.0 review snapshot; later 2.0.0 work remains on branch `v2.0.0`
 - Aligned package version metadata and reviewer docs with the JOSS 1.2.0 paper
 - Added `JOSS.md` reviewer notes and `DISCLAIMER.md` (research-only scope and AI-assistance statement)
+- Fixed `ehr-ai compare --task diabetes` so it uses the task dataset and index-time settings
+- Documented the latest Zenodo version DOI and pointed JOSS reviewers at default branch `main`
+- Hosted demo UI calls the live API host; API images train the demo model when `model.pkl` is missing
 
 ### Trust / security / fairness
 

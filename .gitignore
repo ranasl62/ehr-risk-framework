@@ -70,3 +70,6 @@ web/.angular/
 book/
 research-paper/
 research_paper/
+
+# Test leftover written by POST /v1/tasks
+tasks/unit_task_tmp.yaml

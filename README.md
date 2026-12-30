@@ -13,7 +13,7 @@ Leakage-aware **clinical machine learning** workbench for research and education
 Default demos cover chronic-disease-style horizons; any binary outcome with an index time and horizon can use the same pipeline (see `tasks/`).  
 Package `openhealth` · CLI `ehr-ai` · version **1.2.0**.
 
-> **JOSS review snapshot:** `main` and tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) are the submitted Journal of Open Source Software version. Later work is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Reviewers should clone `main` or check out `v1.2.0`. See [`JOSS.md`](JOSS.md).
+> **JOSS review snapshot:** clone default branch `main` (software **1.2.0**). Later work is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original filing snapshot. See [`JOSS.md`](JOSS.md).
 
 > **For research and education only.** Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
 
@@ -55,6 +55,7 @@ Prefer this workbench when you need shared tasks, leakage audits, and calibratio
 ```bash
 git clone https://github.com/ranasl62/ehr-risk-framework.git
 cd ehr-risk-framework
+python3 -m venv .venv && source .venv/bin/activate
 pip install -e .
 PYTHONPATH=. python -m training.train --format longitudinal --data data/raw/ehr_data.csv --model logreg --split-by-patient
 PYTHONPATH=. python scripts/leakage_audit.py --artifact model.pkl
@@ -257,7 +258,7 @@ If you use this software in research, teaching, or a methods pipeline, please ci
 }
 ```
 
-**DOI:** [https://doi.org/10.5281/zenodo.21448693](https://doi.org/10.5281/zenodo.21448693) (concept / parent) · version record [10.5281/zenodo.21499392](https://doi.org/10.5281/zenodo.21499392) · details: [`docs/citing_and_doi.md`](docs/citing_and_doi.md).  
+**DOI:** [https://doi.org/10.5281/zenodo.21448693](https://doi.org/10.5281/zenodo.21448693) (concept / parent) · latest version record [10.5281/zenodo.21817238](https://doi.org/10.5281/zenodo.21817238) · details: [`docs/citing_and_doi.md`](docs/citing_and_doi.md).  
 JOSS short paper (submitted): [`joss/paper.md`](joss/paper.md) · review notes: [`JOSS.md`](JOSS.md) · venue: [`paper/PUBLISHING.md`](paper/PUBLISHING.md).
 
 ---

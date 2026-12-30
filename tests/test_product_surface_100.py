@@ -1070,8 +1070,19 @@ def test_openhealth_cli_report_and_compare_task(tmp_path, monkeypatch, tiny_csv)
     assert main(["report", "--out", str(out)]) == 0
     assert out.is_file()
 
-    monkeypatch.setattr("openhealth.compare.compare_models", lambda **kw: {"selected_model": "logreg", "comparison": [{"model": "logreg", "roc_auc": 0.5, "selected": True}]})
+    captured: dict = {}
+
+    def _fake_compare(**kw):
+        captured.update(kw)
+        return {"selected_model": "logreg", "comparison": [{"model": "logreg", "roc_auc": 0.5, "selected": True}]}
+
+    monkeypatch.setattr("openhealth.compare.compare_models", _fake_compare)
     assert main(["compare", "--task", "diabetes", "--data", str(tiny_csv)]) == 0
+    captured.clear()
+    assert main(["compare", "--task", "diabetes"]) == 0
+    assert str(captured.get("data_path", "")).endswith("paper_synthetic_cohort.csv")
+    assert captured.get("index_strategy") == "column"
+    assert captured.get("index_time_col") == "index_time"
 
     monkeypatch.setattr("openhealth.api.train", lambda **kw: None)
     assert main(["train", "--task", "diabetes", "--format", "longitudinal", "--model", "logreg"]) == 0
