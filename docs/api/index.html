@@ -69,8 +69,8 @@
 <pre><code>curl -sS http://127.0.0.1:8000/v1/model/schema | jq .
 curl -sS -X POST http://127.0.0.1:8000/v1/predict \
   -H 'Content-Type: application/json' \
-  -d '{"features":{"w7d_glucose":120,"w7d_age":55},"include_explanation":true}'</code></pre>
-      <p class="muted">Feature names must match the schema (windowed columns), not raw EHR field names.</p>
+  -d '{"features":{"w7d_visit_count":1,"w7d_glucose":122.5,"w7d_blood_pressure":133,"w7d_cholesterol":220.5,"w7d_age":54,"w7d_lab_value_mean":105.5,"w7d_vital_signs_mean":77.5,"w7d_icd_unique_count":1,"w30d_visit_count":1,"w30d_glucose":122.5,"w30d_blood_pressure":133,"w30d_cholesterol":220.5,"w30d_age":54,"w30d_lab_value_mean":105.5,"w30d_vital_signs_mean":77.5,"w30d_icd_unique_count":1,"w180d_visit_count":1,"w180d_glucose":121.83,"w180d_blood_pressure":132.5,"w180d_cholesterol":219.83,"w180d_age":54,"w180d_lab_value_mean":104.42,"w180d_vital_signs_mean":76.5,"w180d_icd_unique_count":1},"include_explanation":true}'</code></pre>
+      <p class="muted">Every schema feature is required. Names are windowed columns, not raw EHR field names. After <code>data/demo/ehr_data.csv</code> training, copy keys from <code>GET /v1/model/schema</code> if the artifact differs.</p>
     </section>
 
     <figure class="shot">

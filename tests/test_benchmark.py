@@ -97,6 +97,23 @@ def test_benchmark_real_mode_without_data_fails():
         run_benchmark(config_path="config/benchmark.yaml", mode="real", download=False)
 
 
+def test_benchmark_real_mode_overrides_synthetic_config_source(tmp_path: Path):
+    csv_path = _tiny_longitudinal(tmp_path / "hospital.csv")
+    out = tmp_path / "bench_real"
+    summary = run_benchmark(
+        config_path="config/benchmark.yaml",
+        data_path=str(csv_path),
+        mode="real",
+        models=["logreg"],
+        light=True,
+        out_dir=out,
+        download=False,
+    )
+    assert summary["data"]["is_real"] is True
+    assert summary["data"]["source_type"] == "byo"
+    assert (out / "summary.json").is_file()
+
+
 def test_eval_plot_helpers(tmp_path: Path):
     y = [0, 0, 1, 1, 0, 1]
     p = [0.1, 0.2, 0.8, 0.7, 0.3, 0.9]

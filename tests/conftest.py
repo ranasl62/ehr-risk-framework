@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+
+# Unit tests assert missing-model 503s. Hosted/API processes keep the default on.
+os.environ.setdefault("EHR_AUTO_TRAIN_DEMO", "0")
 
 import pandas as pd
 import pytest

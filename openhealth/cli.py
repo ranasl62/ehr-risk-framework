@@ -177,8 +177,14 @@ def _cmd_predict(args: argparse.Namespace) -> int:
     features: dict = {}
     try:
         if args.json:
-            p = Path(args.json)
-            raw = p.read_text(encoding="utf-8") if p.is_file() else args.json
+            raw_arg = args.json
+            payload_path = Path(raw_arg)
+            try:
+                is_payload_file = payload_path.is_file()
+            except OSError:
+                # Inline JSON can exceed filesystem name limits; treat as payload text.
+                is_payload_file = False
+            raw = payload_path.read_text(encoding="utf-8") if is_payload_file else raw_arg
             loaded = json.loads(raw)
             if not isinstance(loaded, dict):
                 print("JSON payload must be an object of feature → number", file=sys.stderr)

@@ -12,6 +12,10 @@ All notable changes to this project are documented in this file.
 - Fixed `ehr-ai compare --task diabetes` so it uses the task dataset and index-time settings
 - Documented the latest Zenodo version DOI and pointed JOSS reviewers at default branch `main`
 - Hosted demo UI calls the live API host; API images train the demo model when `model.pkl` is missing
+- API startup recovers a missing demo model even when the process starts with `uvicorn`
+- README and API docs predict examples use the longitudinal demo schema
+- `ehr-ai predict --json` accepts long inline JSON payloads and `data/demo/predict_features.json`
+- `ehr-ai benchmark --mode real` no longer inherits `source_type: synthetic` from the default config
 
 ### Trust / security / fairness
 

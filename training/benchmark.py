@@ -321,11 +321,19 @@ def run_benchmark(
             path_for_resolve = None
         else:
             path_for_resolve = cfg_path
+    source_type = data_cfg.get("source_type")
+    # Default config is synthetic. CLI `--mode real` must not inherit that tag.
+    if str(resolved_mode).strip().lower() == "real" and str(source_type or "").strip().lower() in {
+        "synthetic",
+        "demo",
+        "",
+    }:
+        source_type = "byo"
     source = resolve_data_source(
         mode=resolved_mode,
         path=path_for_resolve,
         data_format=data_cfg.get("format"),
-        source_type=data_cfg.get("source_type"),
+        source_type=source_type,
         public_dataset=dataset or data_cfg.get("public_dataset"),
         fallback_path=data_cfg.get("fallback_path"),
         download=download,

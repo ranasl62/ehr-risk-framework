@@ -95,16 +95,16 @@ curl -sS 'http://127.0.0.1:8000/v1/datasets/profile?path=data/demo/ehr_data.csv&
 curl -sS http://127.0.0.1:8000/v1/model/schema | jq .
 curl -sS -X POST http://127.0.0.1:8000/v1/predict \
   -H 'Content-Type: application/json' \
-  -d '{"features":{"w7d_glucose":120},"include_explanation":false}'</code></pre>
+  -d '{"features":{"w7d_visit_count":1,"w7d_glucose":122.5,"w7d_blood_pressure":133,"w7d_cholesterol":220.5,"w7d_age":54,"w7d_lab_value_mean":105.5,"w7d_vital_signs_mean":77.5,"w7d_icd_unique_count":1,"w30d_visit_count":1,"w30d_glucose":122.5,"w30d_blood_pressure":133,"w30d_cholesterol":220.5,"w30d_age":54,"w30d_lab_value_mean":105.5,"w30d_vital_signs_mean":77.5,"w30d_icd_unique_count":1,"w180d_visit_count":1,"w180d_glucose":121.83,"w180d_blood_pressure":132.5,"w180d_cholesterol":219.83,"w180d_age":54,"w180d_lab_value_mean":104.42,"w180d_vital_signs_mean":76.5,"w180d_icd_unique_count":1},"include_explanation":false}'</code></pre>
       <p class="muted">When <code>API_KEY</code> is set, add <code>-H 'X-API-Key: …'</code>. In the UI, save the key under Config.</p>
     </section>
 
     <section class="section">
       <h2>4. Tests</h2>
 <pre><code># Backend
-PYTHONPATH=. pytest tests/ -q --tb=short
+PYTHONPATH=. pytest tests/ -m "not e2e" -q --tb=short
 # or via API container
-docker compose exec -T api python -m pytest tests/ -q --tb=short
+docker compose exec -T api python -m pytest tests/ -m "not e2e" -q --tb=short
 
 # UI contract + live smoke
 docker compose exec -T api python -m pytest tests/test_ui_api_contract.py tests/test_live_api_smoke.py -q

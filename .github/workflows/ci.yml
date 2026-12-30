@@ -41,6 +41,15 @@ jobs:
           curl -sf http://127.0.0.1:8765/v1/ready
           curl -sf http://127.0.0.1:8765/v1/model/metrics | python -c "import json,sys; d=json.load(sys.stdin); assert 'metrics' in d"
           docker rm -f "$CID"
+          # Hosted/API-only starts may omit a mounted artifact; startup must recover.
+          CID=$(docker run -d -p 8766:8000 ehr-ci)
+          ready=0
+          for i in $(seq 1 40); do
+            if curl -sf http://127.0.0.1:8766/v1/ready; then ready=1; break; fi
+            sleep 2
+          done
+          test "$ready" = "1"
+          docker rm -f "$CID"
       - name: Unit smoke (longitudinal merge)
         run: |
           PYTHONPATH=. python -c "import pandas as pd; from feature_engineering.multi_window import merge_multi_window_features; df=pd.read_csv('data/raw/ehr_data.csv'); df['timestamp']=pd.to_datetime(df['timestamp']); m=merge_multi_window_features(df, (7,30)); assert 'w7d_glucose' in m.columns"

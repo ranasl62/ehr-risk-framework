@@ -89,6 +89,17 @@ def test_cli_predict_inline_and_feature(monkeypatch):
     assert main(["predict", "--json", '{"age": 40}', "--feature", "glucose=120"]) == 0
 
 
+def test_cli_predict_long_inline_json(monkeypatch):
+    monkeypatch.setattr("inference.predict.load_artifact", lambda *_a, **_k: {})
+    monkeypatch.setattr(
+        "inference.predict.predict_row",
+        lambda features, art: {"n": len(features)},
+    )
+    payload = "{" + ",".join(f'"w7d_f{i}": {i}' for i in range(40)) + "}"
+    assert len(payload) > 255
+    assert main(["predict", "--json", payload]) == 0
+
+
 def test_cli_predict_rejects_non_object_json():
     assert main(["predict", "--json", "[1, 2]"]) == 1
 

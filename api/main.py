@@ -40,6 +40,9 @@ async def lifespan(app: FastAPI):
     else:
         log.info("API_KEY unset; prediction routes are open (development mode).")
     log.info("CORS allow_origins=%s", parse_cors_origins())
+    from api.demo_model import ensure_demo_model
+
+    ensure_demo_model()
     yield
 
 

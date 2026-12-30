@@ -231,8 +231,9 @@ Schema, env vars, and MIMIC: [`DATA_GUIDE.md`](DATA_GUIDE.md) · [`docs/mimic_ex
 ```bash
 make train                    # demo longitudinal logreg
 make evaluate
-# predict against model.pkl (feature names must match the trained schema)
-ehr-ai predict --json '{"age": 55, "glucose": 130}'
+# Predict against model.pkl. Feature names must match the trained schema
+# (longitudinal demo: windowed columns such as w7d_glucose, not raw age/glucose).
+ehr-ai predict --json data/demo/predict_features.json
 ```
 
 Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md). Conduct: [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Authors: [`AUTHORS.md`](AUTHORS.md).

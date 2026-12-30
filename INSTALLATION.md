@@ -161,6 +161,7 @@ Copy [`.env.example`](.env.example) → `.env` (never commit secrets):
 - `API_ENDPOINT` — optional; bake absolute API base into the web image/build (leave empty for same-origin `/v1`). Hosted example: `https://ehr-api.larucare.com`
 - `CORS_ORIGINS` — optional; comma-separated browser origins for the API (`api` service / `docker run -e` / host env). Empty → local `:8080` / `:4200`. For the hosted UI set `CORS_ORIGINS=https://ehr-risk-framework.larucare.com` when the SPA uses a remote `API_ENDPOINT`
 - `MODEL_PATH` — artifact path (default `model.pkl`)
+- `EHR_AUTO_TRAIN_DEMO` — default `1`; API startup trains the bundled demo CSV when the model file is missing. Set `0` to keep `/v1/ready` at 503 until you train.
 - `FORCE_TRAIN` — `1` to retrain on every Compose up
 
 Optional Compose merge file: [`docker-compose.override.example.yml`](docker-compose.override.example.yml).

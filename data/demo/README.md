@@ -6,6 +6,7 @@ Teaching / CI fixtures only — **not** clinical data and not for patient care.
 |------|------|
 | `ehr_data.csv` | Tiny longitudinal demo (~10 patients) for Run demo / smoke tests |
 | `sample_ehr.csv` | Legacy tabular sample |
+| `predict_features.json` | Schema-aligned feature row for `ehr-ai predict` after longitudinal demo training |
 
 **Your real data** goes in `data/uploads/` via the Datasets page or `ehr-ai ingest` into `data/processed/` (never commit PHI).
 

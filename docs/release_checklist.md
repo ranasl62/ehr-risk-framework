@@ -6,7 +6,7 @@ Prepare a citeable GitHub release of this **framework**. Do **not** include Phys
 
 - [ ] `CHANGELOG.md` section matches this release
 - [ ] `setup.py` / `openhealth.__version__` / `CITATION.cff` version strings agree
-- [ ] `PYTHONPATH=. pytest tests/ -q` green on `main`
+- [ ] `PYTHONPATH=. pytest tests/ -m "not e2e" -q` green on `main`
 - [ ] README badges and benchmark table accurate (MIMIC row still *pending lock* unless `cohort_lock.json` exists)
 - [ ] No PHI under `data/processed/`, `screenshots/`, or release assets
 

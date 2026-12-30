@@ -24,7 +24,7 @@ Guide: [`docs/HOW_IT_HELPS.md`](docs/HOW_IT_HELPS.md).
 1. **Temporal integrity** — features must not use post-index information; patient splits when claiming patient-level generalization.
 2. **No PHI in git** — only demo/synthetic data under `data/raw/`.
 3. **Honest claims** — do not market LSTM stub as production, or full FHIR/OMOP servers / Model Hub, until implemented (`LIMITATIONS.md`).
-4. **Tests** — `PYTHONPATH=. pytest tests/ -q` after API / train / schema changes.
+4. **Tests** — `PYTHONPATH=. pytest tests/ -m "not e2e" -q` after API / train / schema changes.
 5. **Human authorship** — see `AUTHORS.md`.
 
 ## Dev setup
@@ -50,4 +50,4 @@ UI: `cd web && npm install && npm start` (proxies to API on :8000).
 - Prefer small PRs focused on one layer (task, health, compare, docs).
 - **New API route = new test** (TestClient happy path + 4xx).
 - Keep README / ARCHITECTURE / LIMITATIONS in sync when adding public surfaces.
-- Run `PYTHONPATH=. pytest tests/ -q` before opening a PR.
+- Run `PYTHONPATH=. pytest tests/ -m "not e2e" -q` before opening a PR.
