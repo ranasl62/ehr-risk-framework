@@ -17,6 +17,7 @@ All notable changes to this project are documented in this file.
 - `ehr-ai predict --json` accepts long inline JSON payloads and `data/demo/predict_features.json`
 - `ehr-ai benchmark --mode real` no longer inherits `source_type: synthetic` from the default config
 - PhysioNet notes and JOSS reviewer notes now point at software 1.2.0, GitHub `main`, and the live API host
+- Added a deterministic test so heavy-job serialization stays inside the 100% coverage gate
 
 ### Trust / security / fairness
 

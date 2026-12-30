@@ -836,3 +836,36 @@ def test_drift_absolute_path_under_project(tmp_path, monkeypatch):
         },
     )
     csv.unlink(missing_ok=True)
+
+
+def test_heavy_job_blocker_wait_and_lookup():
+    """Cover heavy-job serialization: running lookup plus queued waiter sleep."""
+    import time
+
+    from api import jobs as jobs_mod
+
+    running = jobs_mod.JobRecord(id="cov-heavy-running", kind="train", status="running")
+    with jobs_mod._LOCK:
+        jobs_mod._JOBS[running.id] = running
+        blocker = jobs_mod._heavy_running_locked()
+        assert blocker is not None
+        assert blocker.id == running.id
+        del jobs_mod._JOBS[running.id]
+        assert jobs_mod._heavy_running_locked() is None
+
+    def slow(rec):
+        time.sleep(0.25)
+
+    first = jobs_mod.submit_job("train", slow)
+    deadline = time.time() + 2
+    while time.time() < deadline and first.status != "running":
+        time.sleep(0.02)
+    assert first.status == "running"
+    second = jobs_mod.submit_job("compare", slow)
+    deadline = time.time() + 3
+    while time.time() < deadline and (
+        first.status not in ("succeeded", "failed") or second.status not in ("succeeded", "failed")
+    ):
+        time.sleep(0.05)
+    assert first.status == "succeeded"
+    assert second.status == "succeeded"
