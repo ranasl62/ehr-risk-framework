@@ -47,7 +47,7 @@ JOSS will later ask for a tagged release archive at acceptance; that may mint a 
 | Scope honesty (no SaMD / no credentialed AUCs / no invented users) | **Done** |
 | Six-month public history (first commits 2026-03-29) | **Met** (as of Dec 2026) |
 | arXiv upload of the short PDF | **Human next** (optional parallel) |
-| JOSS portal submit | **Human next** — [papers/new](https://joss.theoj.org/papers/new) |
+| JOSS portal submit | **Submitted** 4 Dec 2026 — [paper record](https://joss.theoj.org/papers/f53424451fd0959f2c5a5fde4fd6a996); review `main` / `v1.2.0` |
 | Long BMC draft submit | **Do not** — deferred |
 
 See also [`joss/README.md`](../joss/README.md) and [`joss/SUBMISSION.md`](../joss/SUBMISSION.md).

@@ -2,6 +2,8 @@
 
 Public site for the **EHR Risk Framework** — students, researchers, and health-informatics labs.
 
+JOSS review snapshot for this site is software **1.2.0** on GitHub `main`. Later work is on branch `v2.0.0`. Reviewer notes: [`../JOSS.md`](../JOSS.md). Research-only scope and AI-assistance statement: [`../DISCLAIMER.md`](../DISCLAIMER.md).
+
 ## Local preview
 
 ```bash

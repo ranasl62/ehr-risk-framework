@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/ranasl62/ehr-risk-framework/actions/workflows/ci.yml/badge.svg)](https://github.com/ranasl62/ehr-risk-framework/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.1-informational.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-informational.svg)](CHANGELOG.md)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.21448693.svg)](https://doi.org/10.5281/zenodo.21448693)
 [![Docs](https://img.shields.io/badge/docs-ehr.larucare.com-2a6b5a)](https://ehr.larucare.com/)
 [![Live demo](https://img.shields.io/badge/demo-ehr--risk--framework.larucare.com-2a6b5a)](https://ehr-risk-framework.larucare.com/)
@@ -11,7 +11,9 @@
 
 Leakage-aware **clinical machine learning** workbench for research and education: temporal splits, leakage audits, Brier/ECE calibration, SHAP, FastAPI + Angular + Docker.  
 Default demos cover chronic-disease-style horizons; any binary outcome with an index time and horizon can use the same pipeline (see `tasks/`).  
-Package `openhealth` · CLI `ehr-ai`.
+Package `openhealth` · CLI `ehr-ai` · version **1.2.0**.
+
+> **JOSS review snapshot:** `main` and tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) are the submitted Journal of Open Source Software version. Later work is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Reviewers should clone `main` or check out `v1.2.0`. See [`JOSS.md`](JOSS.md).
 
 > **For research and education only.** Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
 
@@ -39,6 +41,8 @@ Ad-hoc notebooks often skip index-time integrity, calibration, and reproducible 
 | Why / limits | [`WHY_THIS_FRAMEWORK.md`](WHY_THIS_FRAMEWORK.md) · [`LIMITATIONS.md`](LIMITATIONS.md) |
 | SEO checklist | [`docs/SEO_PLAYBOOK.md`](docs/SEO_PLAYBOOK.md) |
 | Cite | [`CITATION.cff`](CITATION.cff) · [`docs/citing_and_doi.md`](docs/citing_and_doi.md) |
+| JOSS review | [`JOSS.md`](JOSS.md) · [`joss/paper.md`](joss/paper.md) |
+| Disclaimer | [`DISCLAIMER.md`](DISCLAIMER.md) · [`LIMITATIONS.md`](LIMITATIONS.md) |
 
 ### Alternatives (short)
 
@@ -244,7 +248,7 @@ If you use this software in research, teaching, or a methods pipeline, please ci
 @software{ehr_risk_framework_hossain_2026,
   author       = {Hossain, Md Rana},
   title        = {{EHR Risk Framework}: Leakage-Aware, Calibrated, Explainable Open Software},
-  version      = {1.1.1},
+  version      = {1.2.0},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.21448693},
@@ -254,10 +258,12 @@ If you use this software in research, teaching, or a methods pipeline, please ci
 ```
 
 **DOI:** [https://doi.org/10.5281/zenodo.21448693](https://doi.org/10.5281/zenodo.21448693) (concept / parent) · version record [10.5281/zenodo.21499392](https://doi.org/10.5281/zenodo.21499392) · details: [`docs/citing_and_doi.md`](docs/citing_and_doi.md).  
-JOSS short paper (draft): [`joss/paper.md`](joss/paper.md) · venue: [`paper/PUBLISHING.md`](paper/PUBLISHING.md).
+JOSS short paper (submitted): [`joss/paper.md`](joss/paper.md) · review notes: [`JOSS.md`](JOSS.md) · venue: [`paper/PUBLISHING.md`](paper/PUBLISHING.md).
 
 ---
 
 ## License & disclaimer
 
 [MIT](LICENSE). For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future. You are responsible for PHI, IRB/DUA, and PhysioNet rules when using real data.
+
+**AI assistance:** Cursor was used in this project for drafting, editing, and routine code or documentation maintenance. The maintainer reviewed those outputs and remains responsible for the software, documentation, and claims. See [`DISCLAIMER.md`](DISCLAIMER.md).

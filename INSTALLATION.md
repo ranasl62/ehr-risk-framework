@@ -2,6 +2,8 @@
 
 **Maintainer contact:** [support@larucare.com](mailto:support@larucare.com)
 
+JOSS review uses default branch `main` (software **1.2.0**). Later development is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Reviewer notes: [`JOSS.md`](JOSS.md).
+
 ## Fastest path — Docker Compose
 
 Works on Windows, macOS, and Linux with Docker Desktop / Engine. Requires **Docker Compose v2.24+** (for publish overlay `!reset`).
@@ -11,6 +13,7 @@ Works on Windows, macOS, and Linux with Docker Desktop / Engine. Requires **Dock
 ```bash
 git clone https://github.com/ranasl62/ehr-risk-framework.git
 cd ehr-risk-framework
+# JOSS review uses default branch main (1.2.0). Later work is on branch v2.0.0.
 docker compose up --build
 # equivalent: make researcher-up
 # background: make researcher-up-d

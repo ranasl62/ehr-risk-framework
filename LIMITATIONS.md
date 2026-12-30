@@ -3,6 +3,8 @@
 This framework is an **open research / clinical decision-support prototyping** toolkit.
 It is **not** a regulated medical device.
 
+Research-only scope and AI-assistance statement: [`DISCLAIMER.md`](DISCLAIMER.md). JOSS review snapshot is software **1.2.0** on GitHub `main` — see [`JOSS.md`](JOSS.md).
+
 **Questions or feedback:** [support@larucare.com](mailto:support@larucare.com) · [`docs/HOW_IT_HELPS.md`](docs/HOW_IT_HELPS.md)
 
 ## A. Clinical / legal / safety

@@ -4,6 +4,12 @@ All notable changes to this project are documented in this file.
 
 ## [Unreleased]
 
+### JOSS review line
+
+- Restored `main` to the submitted 1.2.0 review snapshot; later 2.0.0 work remains on branch `v2.0.0`
+- Aligned package version metadata and reviewer docs with the JOSS 1.2.0 paper
+- Added `JOSS.md` reviewer notes and `DISCLAIMER.md` (research-only scope and AI-assistance statement)
+
 ### Trust / security / fairness
 
 - `SECURITY.md` + `docs/threat_model.md`; demo hardening notes in `.env.example`

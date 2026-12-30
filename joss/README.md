@@ -29,6 +29,10 @@ Version DOI **10.5281/zenodo.21499392** · Concept DOI **10.5281/zenodo.21448693
 pandoc paper.md -o paper.pdf --citeproc --bibliography=paper.bib -V geometry:margin=1in
 ```
 
+## Review snapshot
+
+JOSS review uses `main` / tag `v1.2.0`. See [`../JOSS.md`](../JOSS.md). Later work is on branch `v2.0.0`.
+
 ## Repo hygiene for reviewers
 
 - License: `LICENSE` (MIT)  

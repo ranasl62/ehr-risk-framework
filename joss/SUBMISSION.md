@@ -11,7 +11,7 @@ Software: https://github.com/ranasl62/ehr-risk-framework
 | OSI license (MIT `LICENSE`) | Ready |
 | Public clone / issues / PRs without registration | Ready |
 | ≥6 months public history (first commits 2026-03-29) | Ready (as of Dec 2026) |
-| Tagged releases + `CHANGELOG.md` | Ready (`v1.1.1`, …) |
+| Tagged releases + `CHANGELOG.md` | Ready (`v1.2.0`) |
 | Tests + CI (`.github/workflows/ci.yml`) | Ready |
 | Docs + install (`README.md`, `INSTALLATION.md`, site) | Ready |
 | `CONTRIBUTING.md` (contribute / issues / support) | Ready |
@@ -63,3 +63,6 @@ Upload `joss/paper.pdf` to arXiv (`cs.LG` or `cs.SE`). Preprints are allowed by 
 - **JOSS paper URL:** https://joss.theoj.org/papers/f53424451fd0959f2c5a5fde4fd6a996
 - **Version:** v1.2.0
 - **Status:** Submitted (review not started yet)
+- **Review branch:** `main` (JOSS 1.2.0 line)
+- **Later development:** branch `v2.0.0` (not part of this JOSS submission)
+- **Reviewer notes:** [`../JOSS.md`](../JOSS.md)

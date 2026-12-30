@@ -11,7 +11,7 @@ Researchers should cite the **software artifact** when they use the EHR Risk Fra
 @software{ehr_risk_framework_hossain_2026,
   author       = {Hossain, Md Rana},
   title        = {{EHR Risk Framework}: Leakage-Aware, Calibrated, Explainable Open Software},
-  version      = {1.1.1},
+  version      = {1.2.0},
   year         = {2026},
   publisher    = {Zenodo},
   doi          = {10.5281/zenodo.21448693},
@@ -31,7 +31,7 @@ This repository is archived on Zenodo:
 
 - **Version DOI (latest record):** [https://doi.org/10.5281/zenodo.21499392](https://doi.org/10.5281/zenodo.21499392)
 - **Concept DOI (parent):** [https://doi.org/10.5281/zenodo.21448693](https://doi.org/10.5281/zenodo.21448693)
-- JOSS short paper (draft): [`../joss/paper.md`](../joss/paper.md) · venue: [`../paper/PUBLISHING.md`](../paper/PUBLISHING.md)
+- JOSS short paper (submitted): [`../joss/paper.md`](../joss/paper.md) · review notes: [`../JOSS.md`](../JOSS.md) · venue: [`../paper/PUBLISHING.md`](../paper/PUBLISHING.md)
 
 Citation metadata lives in [`CITATION.cff`](../CITATION.cff), [`.zenodo.json`](../.zenodo.json), and the README “Cite this repository” section.
 

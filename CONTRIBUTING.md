@@ -8,7 +8,7 @@ Thanks for helping improve this **research** EHR prediction framework.
 
 | Need | How |
 |------|-----|
-| **Contribute** | Open a PR against `main` following the ground rules below; see “Good first issues”. |
+| **Contribute** | During JOSS review, open a PR against `main` (1.2.0 line). Later 2.0.0 work belongs on branch `v2.0.0`. See “Good first issues”. |
 | **Report issues** | [GitHub Issues](https://github.com/ranasl62/ehr-risk-framework/issues) — bugs/features; include OS, Docker vs pip, and steps. **No PHI.** |
 | **Seek support** | Email [support@larucare.com](mailto:support@larucare.com) or [mdrana.hossain@miu.edu](mailto:mdrana.hossain@miu.edu); guide [`docs/HOW_IT_HELPS.md`](docs/HOW_IT_HELPS.md). |
 | **Conduct** | [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md) |

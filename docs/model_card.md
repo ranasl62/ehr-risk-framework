@@ -1,8 +1,8 @@
 # Model card — EHR chronic disease risk framework
 
 **Model name:** EHR Chronic Risk Open Framework (reference implementation)  
-**Version:** 1.0 (software track)  
-**Date:** 2026-07-19  
+**Version:** 1.2.0 (software track)  
+**Date:** 2026-12-04  
 **Owners:** [`AUTHORS.md`](../AUTHORS.md) — Md Rana Hossain  
 **Contact:** [support@larucare.com](mailto:support@larucare.com)  
 **License:** MIT ([`LICENSE`](../LICENSE))
