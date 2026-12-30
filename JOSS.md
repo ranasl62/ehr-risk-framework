@@ -19,6 +19,8 @@ cd ehr-risk-framework
 # default branch is the JOSS 1.2.0 review line
 ```
 
-`main` is kept on the 1.2.0 JOSS line so a default clone matches the submitted paper. Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original 4 December 2026 filing snapshot.
+`main` is kept on the 1.2.0 JOSS line so a default clone matches the submitted paper. Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original 4 December 2026 filing snapshot. That tag still contains stale version metadata (`pyproject.toml` 1.0.0, README 1.1.1). Review the current `main` tree.
+
+Hosted demo UI: [https://ehr-risk-framework.larucare.com/](https://ehr-risk-framework.larucare.com/). Hosted API checks: [https://ehr-api.larucare.com/v1/ready](https://ehr-api.larucare.com/v1/ready). The UI host is a split deploy; same-origin `/v1` on the UI hostname is for local Compose only.
 
 Install and test instructions: [`INSTALLATION.md`](INSTALLATION.md) and [`joss/README.md`](joss/README.md).

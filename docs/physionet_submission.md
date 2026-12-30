@@ -11,11 +11,11 @@ and the archive from `scripts/build_physionet_package.sh`.
 | Title | EHR Risk Framework: Leakage-Aware, Calibrated, Explainable Open Software for EHR Risk Prediction |
 | Abstract | Copy the Abstract block in [`../PHYSIONET.md`](../PHYSIONET.md) |
 | License | MIT (`LICENSE`) |
-| Version | 1.1.1 |
+| Version | 1.2.0 |
 
 ## Content to upload
 
-- Primary: `dist/physionet/ehr-risk-framework-v1.1.1-physionet-YYYYMMDD.zip`
+- Primary: `dist/physionet/ehr-risk-framework-v1.2.0-physionet-YYYYMMDD.zip`
 - Optional mirror: same basename `.tar.gz`
 - Checksums: sibling `.sha256` / `.MANIFEST.txt`
 
@@ -31,7 +31,7 @@ Do **not** upload:
 - Docs: https://ehr.larucare.com/
 - Demo: https://ehr-risk-framework.larucare.com/
 - API: https://ehr-api.larucare.com/
-- Code: https://github.com/ranasl62/ehr-chronic-disease-risk-prediction
+- Code: https://github.com/ranasl62/ehr-risk-framework
 - DOI: https://doi.org/10.5281/zenodo.21448693
 
 ## Pre-submit checks

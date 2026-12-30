@@ -1,10 +1,10 @@
 # PhysioNet software deposit — EHR Risk Framework
 
 **Resource type:** Software  
-**Version:** 1.1.1  
+**Version:** 1.2.0  
 **License:** MIT  
 **DOI (Zenodo):** [10.5281/zenodo.21448693](https://doi.org/10.5281/zenodo.21448693)  
-**Source:** <https://github.com/ranasl62/ehr-chronic-disease-risk-prediction>  
+**Source:** <https://github.com/ranasl62/ehr-risk-framework>  
 **Docs:** <https://ehr.larucare.com/>  
 **Live demo:** <https://ehr-risk-framework.larucare.com/>  
 **API:** <https://ehr-api.larucare.com/>  
@@ -113,7 +113,7 @@ Full install notes: [`INSTALLATION.md`](INSTALLATION.md).
 
 1. Create project → **Software** → paste **Title** and **Abstract** above.
 2. Upload the archive produced by `scripts/build_physionet_package.sh`
-   (e.g. `dist/physionet/ehr-risk-framework-v1.1.1-physionet-*.zip`).
+   (e.g. `dist/physionet/ehr-risk-framework-v1.2.0-physionet-*.zip`).
 3. Confirm license (MIT), authors, and that no restricted U.S. patient data files are included.
 4. Optionally link homepage, GitHub, Zenodo DOI, and live demo in project metadata/description.
 5. Submit for editorial review within 180 days of project creation.
