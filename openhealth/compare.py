@@ -12,6 +12,53 @@ from training.train import run_training
 from utils.config import MODEL_PATH, PROJECT_ROOT, REPORTS_DIR
 from utils.json_safe import json_safe
 
+_SHARED_REPORTS = (
+    "training_manifest.json",
+    "evaluation_report.json",
+    "feature_importance.json",
+)
+
+
+def _shared_report_path(name: str) -> Path:
+    from utils import config
+
+    mapping = {
+        "training_manifest.json": config.TRAINING_MANIFEST_PATH,
+        "evaluation_report.json": config.EVALUATION_REPORT_PATH,
+        "feature_importance.json": config.FEATURE_IMPORTANCE_PATH,
+    }
+    return mapping[name]
+
+
+def _snapshot_shared_reports() -> dict[str, bytes | None]:
+    snap: dict[str, bytes | None] = {}
+    for name in _SHARED_REPORTS:
+        path = _shared_report_path(name)
+        snap[name] = path.read_bytes() if path.is_file() else None
+    return snap
+
+
+def _restore_shared_reports(snap: dict[str, bytes | None]) -> None:
+    for name, payload in snap.items():
+        path = _shared_report_path(name)
+        if payload is None:
+            if path.is_file():
+                path.unlink()
+            continue
+        path.write_bytes(payload)
+
+
+def _publish_selected_reports(out_dir: Path, model_name: str) -> None:
+    mapping = {
+        f"eval_{model_name}.json": "evaluation_report.json",
+        f"manifest_{model_name}.json": "training_manifest.json",
+        f"importance_{model_name}.json": "feature_importance.json",
+    }
+    for src_name, dest_name in mapping.items():
+        src = out_dir / src_name
+        if src.is_file():
+            shutil.copy2(src, _shared_report_path(dest_name))
+
 
 def available_models() -> list[str]:
     models = ["logreg", "random_forest", "xgboost"]
@@ -58,8 +105,9 @@ def compare_models(
         data_path = PROJECT_ROOT / data_path
     out_dir = out_dir or (REPORTS_DIR / "compare")
     out_dir.mkdir(parents=True, exist_ok=True)
+    shared_snapshot = _snapshot_shared_reports()
 
-    kinds = models or available_models()
+    kinds = available_models() if models is None else list(models)
     windows = tuple(windows_days) if windows_days else None
     rows: list[dict[str, Any]] = []
 
@@ -92,6 +140,12 @@ def compare_models(
         )
         metrics = eval_report.get("metrics") or {}
         save_json(out_dir / f"eval_{tag}.json", eval_report)
+        manifest_src = _shared_report_path("training_manifest.json")
+        if manifest_src.is_file():
+            shutil.copy2(manifest_src, out_dir / f"manifest_{tag}.json")
+        importance_src = _shared_report_path("feature_importance.json")
+        if importance_src.is_file():
+            shutil.copy2(importance_src, out_dir / f"importance_{tag}.json")
         try:
             rel_model = str(model_path.relative_to(PROJECT_ROOT))
         except ValueError:
@@ -111,6 +165,7 @@ def compare_models(
         )
 
     rows.sort(key=lambda r: _score(r.get("metrics") or {}), reverse=True)
+    shared_reports = out_dir.resolve() == (REPORTS_DIR / "compare").resolve()
     if rows:
         rows[0]["selected"] = True
         best = rows[0]
@@ -119,9 +174,14 @@ def compare_models(
             if not src.is_absolute():
                 src = PROJECT_ROOT / src
             shutil.copy2(src, MODEL_PATH)
-            best_eval = out_dir / f"eval_{best['model']}.json"
-            if best_eval.is_file():
-                shutil.copy2(best_eval, REPORTS_DIR / "evaluation_report.json")
+            if shared_reports:
+                _publish_selected_reports(out_dir, best["model"])
+            else:
+                _restore_shared_reports(shared_snapshot)
+        else:
+            _restore_shared_reports(shared_snapshot)
+    else:
+        _restore_shared_reports(shared_snapshot)
 
     try:
         data_rel = str(data_path.relative_to(PROJECT_ROOT))
@@ -136,7 +196,8 @@ def compare_models(
         "selected_model": rows[0]["model"] if rows else None,
         "disclaimer": "For research and education only. Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.",
     }
-    out_json = REPORTS_DIR / "model_comparison.json"
-    out_json.write_text(json.dumps(json_safe(summary), indent=2), encoding="utf-8")
+    if out_dir.resolve() == (REPORTS_DIR / "compare").resolve():
+        out_json = REPORTS_DIR / "model_comparison.json"
+        out_json.write_text(json.dumps(json_safe(summary), indent=2), encoding="utf-8")
     save_json(out_dir / "summary.json", summary)
     return summary

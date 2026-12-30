@@ -112,6 +112,33 @@ def test_cli_doctor():
     assert main(["doctor"]) == 0
 
 
+def test_cli_docker_status_branches(monkeypatch):
+    from openhealth import cli
+
+    monkeypatch.setattr(cli.shutil, "which", lambda _: None)
+    assert "not found" in cli._docker_status()
+
+    monkeypatch.setattr(cli.shutil, "which", lambda _: "/usr/bin/docker")
+
+    class _Ok:
+        returncode = 0
+
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: _Ok())
+    assert cli._docker_status() == "OK"
+
+    class _Down:
+        returncode = 1
+
+    monkeypatch.setattr(cli.subprocess, "run", lambda *a, **k: _Down())
+    assert "daemon not running" in cli._docker_status()
+
+    def _boom(*_a, **_k):
+        raise OSError("docker socket missing")
+
+    monkeypatch.setattr(cli.subprocess, "run", _boom)
+    assert "daemon not reachable" in cli._docker_status()
+
+
 def test_why_and_limitations_exist():
     from utils.config import PROJECT_ROOT
 

@@ -1,17 +1,71 @@
 {
-  "generated_at_utc": "2026-07-22T05:21:10.062128+00:00",
+  "generated_at_utc": "2026-12-30T12:53:04.799559+00:00",
   "threshold": 0.5,
   "metrics": {
-    "roc_auc": NaN,
-    "pr_auc": NaN,
+    "roc_auc": null,
+    "pr_auc": null,
+    "auprc": null,
     "brier": 0.24837024390033224,
     "ece": 0.41750270562770564,
     "ece_bins": 10,
     "accuracy": 0.5,
     "precision": 0.0,
     "recall": 0.0,
-    "f1": 0.0
+    "sensitivity": 0.0,
+    "specificity": 0.5,
+    "npv": 1.0,
+    "f1": 0.0,
+    "confusion_matrix": {
+      "tn": 1,
+      "fp": 1,
+      "fn": 0,
+      "tp": 0
+    },
+    "threshold": 0.5,
+    "n_holdout": 2,
+    "single_class_holdout": true
   },
   "classification_report_text": "              precision    recall  f1-score   support\n\n           0       1.00      0.50      0.67         2\n           1       0.00      0.00      0.00         0\n\n    accuracy                           0.50         2\n   macro avg       0.50      0.25      0.33         2\nweighted avg       1.00      0.50      0.67         2\n",
-  "meta": {}
+  "meta": {},
+  "curves": {
+    "roc": {
+      "fpr": [],
+      "tpr": [],
+      "thresholds": []
+    },
+    "pr": {
+      "precision": [],
+      "recall": [],
+      "thresholds": []
+    },
+    "calibration": {
+      "bin_mid": [
+        0.15000000000000002,
+        0.6500000000000001
+      ],
+      "frac_positive": [
+        0.0,
+        0.0
+      ],
+      "mean_predicted": [
+        0.14535984848484845,
+        0.6896455627705629
+      ],
+      "counts": [
+        1,
+        1
+      ]
+    },
+    "notes": [
+      "single_class_holdout_curves_unavailable"
+    ]
+  },
+  "bootstrap_cis": {
+    "n_boot": 200,
+    "alpha": 0.05,
+    "roc_auc_ci": null,
+    "pr_auc_ci": null,
+    "note": "holdout_too_small_or_single_class"
+  },
+  "quality_note": "Hold-out has a single class \u2014 ROC/PR-AUC and curve plots are n/a; use a larger cohort or stratified split before claiming discrimination."
 }

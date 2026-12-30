@@ -22,6 +22,8 @@ data/uploads/*
 reports/*.png
 reports/runs/
 reports/benchmark/
+reports/compare_unit_cov/
+reports/custom/
 reports/events.jsonl
 reports/clinical_audit.jsonl
 

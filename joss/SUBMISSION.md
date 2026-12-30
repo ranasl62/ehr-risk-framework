@@ -38,7 +38,7 @@ Also included: Conflict of interest; Acknowledgements; References.
 
 - **Software repository:** `https://github.com/ranasl62/ehr-risk-framework`
 - **Paper location:** branch `main`, path `joss/paper.md`
-- **Version suggested:** `1.2.0` (tag `v1.2.0`)  
+- **Version suggested:** `1.2.0` (review branch `main`; tag `v1.2.0` is the original filing snapshot)  
 - **Software archive DOI (cite):** `10.5281/zenodo.21817238` (latest archived version record; concept DOI `10.5281/zenodo.21448693`. Update after acceptance if JOSS asks for a fresh Zenodo deposit of the reviewed revision)
 - **Author ORCID:** `0009-0005-5996-719X`
 

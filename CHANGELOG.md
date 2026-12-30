@@ -18,6 +18,10 @@ All notable changes to this project are documented in this file.
 - `ehr-ai benchmark --mode real` no longer inherits `source_type: synthetic` from the default config
 - PhysioNet notes and JOSS reviewer notes now point at software 1.2.0, GitHub `main`, and the live API host
 - Added a deterministic test so heavy-job serialization stays inside the 100% coverage gate
+- Isolated compare runs so tests no longer overwrite `reports/model_comparison.json` with pytest temp paths
+- Results tables and comparison charts show `n/a` when ROC/PR-AUC is undefined
+- `ehr-ai doctor` reports whether the Docker daemon is actually reachable
+- Reviewer docs now warn that tag `v1.2.0` still contains stale version metadata
 
 ### Trust / security / fairness
 

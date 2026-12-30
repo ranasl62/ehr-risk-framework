@@ -2,7 +2,7 @@
 
 **Maintainer contact:** [support@larucare.com](mailto:support@larucare.com)
 
-JOSS review uses default branch `main` (software **1.2.0**). Later development is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Reviewer notes: [`JOSS.md`](JOSS.md).
+JOSS review uses default branch `main` (software **1.2.0**). Later development is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Tag `v1.2.0` is the original filing snapshot and still contains stale version metadata. Reviewer notes: [`JOSS.md`](JOSS.md).
 
 ## Fastest path — Docker Compose
 

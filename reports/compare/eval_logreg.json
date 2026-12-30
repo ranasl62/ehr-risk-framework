@@ -1,16 +1,27 @@
 {
-  "generated_at_utc": "2026-07-24T02:11:16.798791+00:00",
+  "generated_at_utc": "2026-12-30T12:53:03.603403+00:00",
   "threshold": 0.5,
   "metrics": {
-    "roc_auc": NaN,
-    "pr_auc": NaN,
-    "brier": 0.21159150099504148,
-    "ece": 0.45489812191078605,
+    "roc_auc": null,
+    "pr_auc": null,
+    "auprc": null,
+    "brier": 0.20762754191886204,
+    "ece": 0.4415743302983367,
     "ece_bins": 10,
     "accuracy": 0.5,
     "precision": 0.0,
     "recall": 0.0,
+    "sensitivity": 0.0,
+    "specificity": 0.5,
+    "npv": 1.0,
     "f1": 0.0,
+    "confusion_matrix": {
+      "tn": 1,
+      "fp": 1,
+      "fn": 0,
+      "tp": 0
+    },
+    "threshold": 0.5,
     "n_holdout": 2,
     "single_class_holdout": true
   },
@@ -37,8 +48,8 @@
         0.0
       ],
       "mean_predicted": [
-        0.3866397914515582,
-        0.5231564523700138
+        0.32914812009610017,
+        0.5540005405005732
       ],
       "counts": [
         1,

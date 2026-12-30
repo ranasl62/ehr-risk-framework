@@ -57,8 +57,13 @@ def main() -> int:
             aucs.append(float(roc_auc_score(yt, pr)))
         briers.append(float(brier_score_loss(yt, pr)))
 
+    data_path = args.data if args.data.is_absolute() else (_ROOT / args.data)
+    try:
+        data_rel = str(data_path.resolve().relative_to(_ROOT))
+    except ValueError:
+        data_rel = str(args.data)
     out = {
-        "data_path": str(args.data.resolve()),
+        "data_path": data_rel,
         "format": args.format,
         "model_kind": args.model,
         "n_splits_effective": n_splits,

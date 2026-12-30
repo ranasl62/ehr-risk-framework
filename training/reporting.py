@@ -13,6 +13,7 @@ import numpy as np
 import pandas as pd
 
 from training.evaluate import evaluate_binary
+from utils.json_safe import json_safe
 
 
 def feature_importance_from_model(model: Any, feature_names: list[str]) -> dict[str, float]:
@@ -107,4 +108,4 @@ def build_evaluation_report(
 
 def save_json(path: Path, obj: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=2, default=str), encoding="utf-8")
+    path.write_text(json.dumps(json_safe(obj), indent=2, default=str), encoding="utf-8")

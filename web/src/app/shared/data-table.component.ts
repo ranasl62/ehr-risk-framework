@@ -50,9 +50,17 @@ export interface DataTableColumn {
                 @for (c of columns; track c.key) {
                   <td [class.num]="c.numeric">
                     @if (c.format === 'number' || c.numeric) {
-                      {{ asNumber(row[c.key]) | number: (c.digits || '1.2-3') }}
+                      @if (isFiniteNumber(row[c.key])) {
+                        {{ asNumber(row[c.key]) | number: (c.digits || '1.2-3') }}
+                      } @else {
+                        n/a
+                      }
                     } @else if (c.format === 'percent') {
-                      {{ asNumber(row[c.key]) | number: '1.1-1' }}%
+                      @if (isFiniteNumber(row[c.key])) {
+                        {{ asNumber(row[c.key]) | number: '1.1-1' }}%
+                      } @else {
+                        n/a
+                      }
                     } @else {
                       {{ row[c.key] }}
                     }
@@ -137,6 +145,10 @@ export class DataTableComponent implements OnChanges {
   asNumber(v: unknown): number {
     const n = Number(v);
     return Number.isFinite(n) ? n : 0;
+  }
+
+  isFiniteNumber(v: unknown): boolean {
+    return typeof v === 'number' && Number.isFinite(v);
   }
 
   sortBy(key: string): void {

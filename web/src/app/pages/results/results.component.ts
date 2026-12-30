@@ -876,10 +876,10 @@ export class ResultsComponent implements OnInit, AfterViewInit, OnDestroy {
         data: {
           labels: rows.map((x) => x.model),
           datasets: [
-            { label: 'ROC-AUC', data: rows.map((x) => x.roc_auc ?? 0), backgroundColor: '#2a6b5a' },
-            { label: 'PR-AUC', data: rows.map((x) => x.pr_auc ?? 0), backgroundColor: '#c4a35a' },
-            { label: 'Brier', data: rows.map((x) => x.brier ?? 0), backgroundColor: '#6b8f9e' },
-            { label: 'ECE', data: rows.map((x) => x.ece ?? 0), backgroundColor: '#3d5a80' },
+            { label: 'ROC-AUC', data: rows.map((x) => x.roc_auc ?? null), backgroundColor: '#2a6b5a' },
+            { label: 'PR-AUC', data: rows.map((x) => x.pr_auc ?? null), backgroundColor: '#c4a35a' },
+            { label: 'Brier', data: rows.map((x) => x.brier ?? null), backgroundColor: '#6b8f9e' },
+            { label: 'ECE', data: rows.map((x) => x.ece ?? null), backgroundColor: '#3d5a80' },
           ],
         },
         options: { plugins: { title: { display: true, text: 'Model comparison' } }, scales: { y: { beginAtZero: true } } },

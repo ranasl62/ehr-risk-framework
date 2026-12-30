@@ -70,7 +70,19 @@ describe('DataTableComponent', () => {
     cmp.recompute();
     expect(cmp.trackRow(0, cmp.rows[0])).toBe('x');
     expect(cmp.asNumber('nope')).toBe(0);
+    expect(cmp.isFiniteNumber(null)).toBeFalse();
+    expect(cmp.isFiniteNumber(0.42)).toBeTrue();
     fixture.detectChanges();
+  });
+
+  it('renders missing numeric values as n/a', () => {
+    cmp.columns = [{ key: 'roc_auc', label: 'ROC-AUC', numeric: true, format: 'number' }];
+    cmp.rows = [{ roc_auc: null }, { roc_auc: 0.812 }];
+    cmp.recompute();
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent as string;
+    expect(text).toContain('n/a');
+    expect(text).toContain('0.812');
   });
 
   it('resets page when filtered rows shrink', () => {

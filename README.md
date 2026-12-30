@@ -13,7 +13,7 @@ Leakage-aware **clinical machine learning** workbench for research and education
 Default demos cover chronic-disease-style horizons; any binary outcome with an index time and horizon can use the same pipeline (see `tasks/`).  
 Package `openhealth` · CLI `ehr-ai` · version **1.2.0**.
 
-> **JOSS review snapshot:** clone default branch `main` (software **1.2.0**). Later work is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original filing snapshot. See [`JOSS.md`](JOSS.md).
+> **JOSS review snapshot:** clone default branch `main` (software **1.2.0**). Later work is on branch [`v2.0.0`](https://github.com/ranasl62/ehr-risk-framework/tree/v2.0.0). Tag [`v1.2.0`](https://github.com/ranasl62/ehr-risk-framework/releases/tag/v1.2.0) is the original filing snapshot and still contains stale version metadata. See [`JOSS.md`](JOSS.md).
 
 > **For research and education only.** Outputs are not clinical recommendations and are not intended for patient care. We are working toward broader general-purpose use in the future.
 

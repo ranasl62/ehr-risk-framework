@@ -11,6 +11,23 @@ from pathlib import Path
 from utils.config import PROJECT_ROOT, REPORTS_DIR
 
 
+def _docker_status() -> str:
+    if not shutil.which("docker"):
+        return "not found (native uvicorn path OK)"
+    try:
+        probe = subprocess.run(
+            ["docker", "info"],
+            capture_output=True,
+            timeout=5,
+            check=False,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return "installed but daemon not reachable (native uvicorn path OK)"
+    if probe.returncode == 0:
+        return "OK"
+    return "installed but daemon not running (native uvicorn path OK)"
+
+
 def _cmd_doctor(_: argparse.Namespace) -> int:
     from utils.config import MODEL_PATH
 
@@ -23,8 +40,7 @@ def _cmd_doctor(_: argparse.Namespace) -> int:
     print(f"  tasks/: {'OK' if (PROJECT_ROOT / 'tasks').is_dir() else 'MISSING'}")
     print(f"  LIMITATIONS.md: {'OK' if (PROJECT_ROOT / 'LIMITATIONS.md').is_file() else 'MISSING'}")
     print(f"  model.pkl: {'present' if Path(MODEL_PATH).is_file() else 'not trained yet'}")
-    docker = shutil.which("docker")
-    print(f"  docker: {'OK' if docker else 'not found (native uvicorn path OK)'}")
+    print(f"  docker: {_docker_status()}")
     if not demo.is_file() and not synth.is_file():
         ok = False
     print("")

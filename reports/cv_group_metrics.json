@@ -1,5 +1,5 @@
 {
-  "data_path": "/media/ranasl62/Study4/ai/ehr-chronic-disease-risk-prediction/data/raw/ehr_data.csv",
+  "data_path": "data/demo/ehr_data.csv",
   "format": "longitudinal",
   "model_kind": "logreg",
   "n_splits_effective": 5,

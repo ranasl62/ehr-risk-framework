@@ -1,7 +1,9 @@
 {
-  "data_path": "data/demo/ehr_data.csv",
+  "data_path": "data/raw/ehr_data.csv",
   "models_compared": [
-    "logreg"
+    "logreg",
+    "random_forest",
+    "xgboost"
   ],
   "calibrate": false,
   "ranking_metric": "roc_auc",
@@ -9,25 +11,104 @@
     {
       "model": "logreg",
       "metrics": {
-        "roc_auc": NaN,
-        "pr_auc": NaN,
-        "brier": 0.21159150099504148,
-        "ece": 0.45489812191078605,
+        "roc_auc": null,
+        "pr_auc": null,
+        "auprc": null,
+        "brier": 0.20762754191886204,
+        "ece": 0.4415743302983367,
         "ece_bins": 10,
         "accuracy": 0.5,
         "precision": 0.0,
         "recall": 0.0,
+        "sensitivity": 0.0,
+        "specificity": 0.5,
+        "npv": 1.0,
         "f1": 0.0,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 0,
+          "tp": 0
+        },
+        "threshold": 0.5,
         "n_holdout": 2,
         "single_class_holdout": true
       },
-      "roc_auc": NaN,
-      "pr_auc": NaN,
-      "brier": 0.21159150099504148,
-      "ece": 0.45489812191078605,
+      "roc_auc": null,
+      "pr_auc": null,
+      "brier": 0.20762754191886204,
+      "ece": 0.4415743302983367,
       "calibrated": false,
       "model_path": "reports/compare/model_logreg.pkl",
       "selected": true
+    },
+    {
+      "model": "random_forest",
+      "metrics": {
+        "roc_auc": null,
+        "pr_auc": null,
+        "auprc": null,
+        "brier": 0.24837024390033224,
+        "ece": 0.41750270562770564,
+        "ece_bins": 10,
+        "accuracy": 0.5,
+        "precision": 0.0,
+        "recall": 0.0,
+        "sensitivity": 0.0,
+        "specificity": 0.5,
+        "npv": 1.0,
+        "f1": 0.0,
+        "confusion_matrix": {
+          "tn": 1,
+          "fp": 1,
+          "fn": 0,
+          "tp": 0
+        },
+        "threshold": 0.5,
+        "n_holdout": 2,
+        "single_class_holdout": true
+      },
+      "roc_auc": null,
+      "pr_auc": null,
+      "brier": 0.24837024390033224,
+      "ece": 0.41750270562770564,
+      "calibrated": false,
+      "model_path": "reports/compare/model_random_forest.pkl",
+      "selected": false
+    },
+    {
+      "model": "xgboost",
+      "metrics": {
+        "roc_auc": null,
+        "pr_auc": null,
+        "auprc": null,
+        "brier": 0.26224851608276367,
+        "ece": 0.5121020674705505,
+        "ece_bins": 10,
+        "accuracy": 0.0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "sensitivity": 0.0,
+        "specificity": 0.0,
+        "npv": null,
+        "f1": 0.0,
+        "confusion_matrix": {
+          "tn": 0,
+          "fp": 2,
+          "fn": 0,
+          "tp": 0
+        },
+        "threshold": 0.5,
+        "n_holdout": 2,
+        "single_class_holdout": true
+      },
+      "roc_auc": null,
+      "pr_auc": null,
+      "brier": 0.26224851608276367,
+      "ece": 0.5121020674705505,
+      "calibrated": false,
+      "model_path": "reports/compare/model_xgboost.pkl",
+      "selected": false
     }
   ],
   "selected_model": "logreg",

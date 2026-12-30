@@ -6,7 +6,7 @@
 
 | Version | Supported |
 |---------|-----------|
-| 1.0.x   | Yes (best-effort) |
+| 1.2.x   | Yes (best-effort) |
 
 ## Threat model (summary)
 

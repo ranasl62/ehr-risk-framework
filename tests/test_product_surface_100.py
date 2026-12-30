@@ -344,6 +344,7 @@ def test_compare_promote_best(tiny_csv, tmp_path, monkeypatch):
         lambda *a, **k: {"metrics": {"roc_auc": 0.5}},
     )
     out_dir = tmp_path / "cmp"
+    monkeypatch.setattr("openhealth.compare.MODEL_PATH", tmp_path / "model.pkl")
     summary = compare_models(
         data_path=tiny_csv,
         models=["logreg"],
